@@ -1,1419 +1,1077 @@
-// =========================================
-// 1. IMPORT & INISIALISASI FIREBASE SDK (100% PAKET GRATIS SPARK)
-// =========================================
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
-import { 
-    getAuth, 
-    signInWithEmailAndPassword, 
-    signOut, 
-    onAuthStateChanged,
-    setPersistence,
-    browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { 
-    getFirestore, 
-    doc, 
-    getDoc, 
-    setDoc, 
-    deleteDoc 
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-const firebaseConfig = {
-    apiKey: "AIzaSyAfUEk1G_noUjtd1MinSxNKdg5T57GcoXE",
-    authDomain: "fiohakim-portofolio.firebaseapp.com",
-    projectId: "fiohakim-portofolio",
-    storageBucket: "fiohakim-portofolio.firebasestorage.app",
-    messagingSenderId: "320478750884",
-    appId: "1:320478750884:web:a401db78cb2b52bb2f1e31",
-    measurementId: "G-7FXS8PH2F4"
+/* =========================================
+   DATA DEFAULT PORTOFOLIO TJKT
+   ========================================= */
+const DEFAULT_PORTFOLIO_DATA = {
+    texts: {
+        brandName: 'Hkmmz',
+        navHome: 'Beranda',
+        navAbout: 'Tentang & Keahlian',
+        navProjects: 'Tugas Projek',
+        navContact: 'Kontak',
+        heroPill: 'Portofolio Digital • TJKT',
+        heroName: 'Fioreyhan Radhita Rahman Hakim',
+        heroRole: 'Siswa Jurusan Teknik Jaringan Komputer & Telekomunikasi',
+        heroDesc: '',
+        btnExplore: 'Jelajahi Tugas Projek',
+        btnContactHero: 'Hubungi Saya',
+        aboutTitle: 'Tentang Saya & Keahlian',
+        aboutKicker: 'PROFIL TEKNISI',
+        aboutProfileTitle: 'Profil Singkat',
+        aboutProfileDesc: 'Saya adalah pelajar SMK jurusan Teknik Jaringan Komputer dan Telekomunikasi (TJKT) yang memiliki antusiasme tinggi di bidang administrasi jaringan, Linux Server, Fiber Optik, dan keamanan siber dasar. Terbiasa melakukan konfigurasi perangkat keras jaringan serta troubleshooting konektivitas.',
+        footerText: 'Portofolio TJKT - Hakimm'
+    },
+    deletedTextKeys: [],
+    profileImage: '',
+    bgImage: '',
+    semesters: [
+        { id: 'sem1', name: 'Semester 1' },
+        { id: 'sem2', name: 'Semester 2' },
+        { id: 'sem3', name: 'Semester 3' }
+    ],
+    projects: [
+        {
+            id: 'proj_1',
+            semesterId: 'sem1',
+            title: 'Konfigurasi Jaringan Dasar & Routing',
+            category: 'Networking',
+            teacher: 'Pak Hakim',
+            desc: 'Implementasi topologi jaringan lokal menggunakan MikroTik dan simulasi Cisco Packet Tracer.',
+            mediaType: 'image',
+            mediaUrl: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1000&q=80',
+            linkUrl: ''
+        }
+    ],
+    skills: [
+        {
+            id: 'skill_1',
+            icon: 'fa-solid fa-network-wired',
+            title: 'Routing & Switching',
+            desc: 'Konfigurasi MikroTik (MTCNA), Cisco Packet Tracer, VLAN, OSPF, dan Manajemen Bandwidth.'
+        },
+        {
+            id: 'skill_2',
+            icon: 'fa-solid fa-server',
+            title: 'System Administration',
+            desc: 'Instalasi & konfigurasi Linux Debian/Ubuntu Server (DNS, DHCP, Web Server, Mail Server).'
+        },
+        {
+            id: 'skill_3',
+            icon: 'fa-solid fa-wave-square',
+            title: 'Fiber Optik (FTTH)',
+            desc: 'Penyambungan kabel FO (Splicing), pengukuran redaman dengan OTDR & OPM.'
+        },
+        {
+            id: 'skill_4',
+            icon: 'fa-solid fa-shield-halved',
+            title: 'Network Security',
+            desc: 'Konfigurasi Firewall, VPN, keamanan port switch, dan pemantauan trafik jaringan.'
+        }
+    ],
+    contacts: {
+        waHandle: '+62 812-3456-7890',
+        waLink: 'https://wa.me/6281234567890',
+        ytHandle: '@FioHakimTJKT',
+        ytLink: 'https://www.youtube.com',
+        ttHandle: '@fiohakim.net',
+        ttLink: 'https://www.tiktok.com'
+    },
+    customPages: []
 };
 
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const STORAGE_KEY = 'hkmmz_portfolio_tjkt_v2';
+const PROTECTED_NAV_KEYS = ['navHome', 'navAbout', 'navProjects', 'navContact'];
 
-setPersistence(auth, browserLocalPersistence);
-const portfolioDocRef = doc(db, "portfolio", "mainData");
+let portfolioData = loadPortfolioData();
+let currentActivePage = 'home';
+let currentSemesterFilter = 'all';
+let isEditing = false;
+let soundEnabled = true;
 
-let projectSubmenus = [
-    { id: "sem-1", label: "Semester 1" },
-    { id: "sem-2", label: "Semester 2" },
-    { id: "sem-3", label: "Semester 3" }
-];
-
-let contactLinks = {
-    waLink: "https://wa.me/6281234567890",
-    ytLink: "https://www.youtube.com",
-    ttLink: "https://www.tiktok.com"
-};
-
-let extraSidebarItems = [];
-let extraSkills = [];
-let showcaseProjects = [];
-let savedIcons = {};
-let deletedStaticCards = [];
-let deletedTextKeys = [];
-
-let activePage = 'home';
-let activeSemesterId = 'sem-1';
-let activeCategoryFilter = 'all';
-let isEditingMode = false;
-let currentUser = null;
-let isInitialCloudLoaded = false;
-
-// =========================================
-// 1B. HYPEROS UI SOUND EFFECTS ENGINE (WEB AUDIO API)
-// =========================================
-class HyperOSSoundEngine {
-    constructor() {
-        this.ctx = null;
-        this.enabled = localStorage.getItem('hyperos_sfx') !== 'off';
-        this.lastHoverTime = 0;
+/* =========================================
+   LOAD & SAVE DATA (LOCALSTORAGE + FIREBASE OPSIONAL)
+   ========================================= */
+function loadPortfolioData() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_PORTFOLIO_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+            ...structuredClone(DEFAULT_PORTFOLIO_DATA),
+            ...parsed,
+            texts: { ...DEFAULT_PORTFOLIO_DATA.texts, ...(parsed.texts || {}) },
+            contacts: { ...DEFAULT_PORTFOLIO_DATA.contacts, ...(parsed.contacts || {}) },
+            deletedTextKeys: Array.isArray(parsed.deletedTextKeys) ? parsed.deletedTextKeys : [],
+            semesters: Array.isArray(parsed.semesters) && parsed.semesters.length ? parsed.semesters : structuredClone(DEFAULT_PORTFOLIO_DATA.semesters),
+            projects: Array.isArray(parsed.projects) ? parsed.projects : structuredClone(DEFAULT_PORTFOLIO_DATA.projects),
+            skills: Array.isArray(parsed.skills) ? parsed.skills : structuredClone(DEFAULT_PORTFOLIO_DATA.skills),
+            customPages: Array.isArray(parsed.customPages) ? parsed.customPages : []
+        };
+    } catch (e) {
+        console.warn('Gagal memuat data lokal, menggunakan default:', e);
+        return structuredClone(DEFAULT_PORTFOLIO_DATA);
     }
+}
 
-    init() {
-        if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
+function savePortfolioData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolioData));
+        // Jika Firebase Firestore tersedia di halaman, ikut sinkronkan
+        if (window.db && typeof window.db.collection === 'function') {
+            window.db.collection('portfolio').doc('mainData').set(portfolioData, { merge: true }).catch(() => {});
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume().catch(() => {});
-        }
+    } catch (e) {
+        console.warn('Gagal menyimpan data:', e);
     }
+    updateDashboardStats();
+}
 
-    toggle() {
-        this.enabled = !this.enabled;
-        localStorage.setItem('hyperos_sfx', this.enabled ? 'on' : 'off');
-        this.updateButtons();
-        if (this.enabled) {
-            this.init();
-            this.playClick();
-        }
-    }
+/* =========================================
+   HELPER UMUM & EFEK SUARA / TOAST
+   ========================================= */
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
 
-    updateButtons() {
-        const iconClass = this.enabled ? 'fas fa-volume-up' : 'fas fa-volume-mute';
-        const titleText = this.enabled ? 'Efek Suara UI: Aktif' : 'Efek Suara UI: Nonaktif';
-        ['toggleSoundBtn', 'mobileSoundBtn'].forEach(id => {
-            const btn = document.getElementById(id);
-            if (!btn) return;
-            btn.classList.toggle('muted', !this.enabled);
-            btn.title = titleText;
-            const icon = btn.querySelector('i');
-            if (icon) icon.className = iconClass;
-        });
-    }
-
-    playHover() {
-        if (!this.enabled) return;
-        const now = performance.now();
-        if (now - this.lastHoverTime < 65) return;
-        this.lastHoverTime = now;
-
-        this.init();
-        if (!this.ctx || this.ctx.state !== 'running') return;
-
-        const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
+function playClickSound() {
+    if (!soundEnabled) return;
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(1150, t);
-        osc.frequency.exponentialRampToValueAtTime(1650, t + 0.028);
-
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.022, t + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
-
+        osc.frequency.setValueAtTime(620, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.045);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.035);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+    } catch (_) {}
+}
+
+function showToast(msg) {
+    let toast = document.getElementById('uploadToast') || document.querySelector('.upload-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'uploadToast';
+        toast.className = 'upload-toast frosted-panel';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+        toast.style.display = 'none';
+    }, 2600);
+}
+
+/* =========================================
+   1. PULIHKAN TEKS MENU SIDEBAR & TEKS EDITABLE
+   ========================================= */
+function restoreProtectedNavTexts() {
+    const defaultNavLabels = {
+        navHome: 'Beranda',
+        navAbout: 'Tentang & Keahlian',
+        navProjects: 'Tugas Projek',
+        navContact: 'Kontak'
+    };
+
+    if (Array.isArray(portfolioData.deletedTextKeys)) {
+        portfolioData.deletedTextKeys = portfolioData.deletedTextKeys.filter(
+            key => !PROTECTED_NAV_KEYS.includes(key)
+        );
     }
 
-    playClick() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
+    PROTECTED_NAV_KEYS.forEach(key => {
+        const savedVal = portfolioData.texts?.[key];
+        const finalText = (savedVal && savedVal.trim() !== '') ? savedVal : defaultNavLabels[key];
+        portfolioData.texts[key] = finalText;
 
-        const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const el = document.querySelector(`[data-key="${key}"]`);
+        if (el) {
+            el.textContent = finalText;
+            el.style.display = '';
+            if (el.parentElement?.classList.contains('editable-wrapper')) {
+                el.parentElement.style.display = '';
+            }
+        }
+    });
 
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(480, t);
-        osc.frequency.exponentialRampToValueAtTime(860, t + 0.045);
-
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.075, t + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.07);
-    }
-
-    playTransition() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(240, t);
-        osc.frequency.exponentialRampToValueAtTime(520, t + 0.14);
-
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.045, t + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.17);
-    }
-
-    playSuccess() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const notes = [587.33, 880];
-        notes.forEach((freq, i) => {
-            const t = this.ctx.currentTime + i * 0.085;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, t);
-
-            gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.linearRampToValueAtTime(0.065, t + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(t);
-            osc.stop(t + 0.26);
-        });
+    // Pastikan link kontak di sidebar memiliki span teks jika sebelumnya terhapus total dari DOM
+    const contactLink = document.querySelector('.sidebar-links a[href="#contact"], .sidebar-links a[data-page="contact"]');
+    if (contactLink && !contactLink.querySelector('[data-key="navContact"]')) {
+        const span = document.createElement('span');
+        span.className = 'editable';
+        span.setAttribute('data-key', 'navContact');
+        span.textContent = portfolioData.texts.navContact || 'Kontak';
+        contactLink.appendChild(span);
     }
 }
 
-const sfx = new HyperOSSoundEngine();
+function applySavedTexts() {
+    restoreProtectedNavTexts();
 
-['pointerdown', 'keydown'].forEach(evt => {
-    window.addEventListener(evt, () => sfx.init(), { once: true });
-});
+    document.querySelectorAll('[data-key]').forEach(el => {
+        const key = el.getAttribute('data-key');
+        if (!key) return;
 
-document.addEventListener('pointerenter', (e) => {
-    if (e.target && e.target.closest && e.target.closest('.sfx-hover, .btn, .filter-btn')) {
-        sfx.playHover();
-    }
-}, true);
-
-// =========================================
-// 2. RIPPLE CLICK, SCROLL-REVEAL, MULTI-LAYER PARALLAX & SKELETON
-// =========================================
-document.addEventListener('click', (e) => {
-    const interactiveEl = e.target.closest('.ripple-trigger, .btn, .nav-item, .submenu-link, .filter-btn, .ios-squish');
-    if (interactiveEl && !e.target.closest('#toggleSoundBtn, #mobileSoundBtn')) {
-        sfx.playClick();
-    }
-
-    const target = e.target.closest('.ripple-trigger');
-    if (!target) return;
-
-    const rect = target.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
-    const ripple = document.createElement('span');
-    ripple.className = 'ripple-wave';
-    ripple.style.width = ripple.style.height = `${size}px`;
-    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-
-    target.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 580);
-});
-
-const scrollRevealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry, idx) => {
-        if (entry.isIntersecting) {
-            setTimeout(() => {
-                entry.target.classList.add('revealed');
-            }, idx * 55);
-            scrollRevealObserver.unobserve(entry.target);
+        if (!PROTECTED_NAV_KEYS.includes(key) && portfolioData.deletedTextKeys.includes(key)) {
+            el.textContent = '';
+            if (el.parentElement?.classList.contains('editable-wrapper')) {
+                el.parentElement.style.display = 'none';
+            }
+            return;
         }
-    });
-}, { threshold: 0.06 });
 
-function observeScrollRevealElements() {
-    document.querySelectorAll('.scroll-reveal').forEach(el => {
-        if (!el.classList.contains('revealed')) {
-            scrollRevealObserver.observe(el);
+        if (Object.prototype.hasOwnProperty.call(portfolioData.texts, key)) {
+            el.textContent = portfolioData.texts[key];
         }
     });
 }
 
-// Multi-Layer Parallax Scroll Engine (Kecepatan Berbeda per Lapisan)
-let parallaxTicking = false;
-function updateMultiLayerParallax() {
-    const scrollY = window.scrollY;
-    const isDesktop = window.innerWidth > 900;
+function initEditableElements() {
+    document.querySelectorAll('.editable').forEach(el => {
+        const key = el.getAttribute('data-key');
 
-    document.querySelectorAll('[data-parallax-speed]').forEach(el => {
-        if (el.matches(':hover') || isEditingMode) return;
-        const speed = parseFloat(el.getAttribute('data-parallax-speed')) || 0;
-        if (!isDesktop && !el.classList.contains('orb')) return;
+        // Simpan saat selesai mengedit teks
+        if (!el.dataset.editBound) {
+            el.dataset.editBound = 'true';
+            el.addEventListener('blur', () => {
+                if (!key) return;
+                const val = el.textContent.trim();
+                if (PROTECTED_NAV_KEYS.includes(key) && !val) {
+                    restoreProtectedNavTexts();
+                    return;
+                }
+                portfolioData.texts[key] = val;
+                savePortfolioData();
+            });
+        }
 
-        const rect = el.getBoundingClientRect();
-        const elementCenter = rect.top + scrollY + rect.height / 2;
-        const viewportCenter = scrollY + window.innerHeight / 2;
-        const offset = (viewportCenter - elementCenter) * speed;
+        // Jangan pasang tombol hapus teks (×) pada menu navigasi sidebar
+        if (PROTECTED_NAV_KEYS.includes(key) || el.closest('.sidebar-links')) return;
 
-        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+        if (!el.parentElement.classList.contains('editable-wrapper')) {
+            const wrapper = document.createElement('span');
+            wrapper.className = 'editable-wrapper';
+            el.parentNode.insertBefore(wrapper, el);
+            wrapper.appendChild(el);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'delete-text-btn';
+            delBtn.innerHTML = '&times;';
+            delBtn.title = 'Hapus teks ini';
+            delBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                el.textContent = '';
+                wrapper.style.display = 'none';
+                if (key) {
+                    if (!portfolioData.deletedTextKeys.includes(key)) {
+                        portfolioData.deletedTextKeys.push(key);
+                    }
+                    portfolioData.texts[key] = '';
+                    savePortfolioData();
+                }
+            });
+            wrapper.appendChild(delBtn);
+        }
     });
 }
 
-window.addEventListener('scroll', () => {
-    if (parallaxTicking) return;
-    parallaxTicking = true;
-    requestAnimationFrame(() => {
-        updateMultiLayerParallax();
-        parallaxTicking = false;
-    });
-}, { passive: true });
+/* =========================================
+   2. NAVIGASI HALAMAN & SIDEBAR
+   ========================================= */
+function navigateToPage(pageId) {
+    const targetSection = document.getElementById(pageId);
+    if (!targetSection) return;
 
-const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-
-function showProjectsSkeleton(show) {
-    const skel = document.getElementById('projectsSkeletonGrid');
-    const grid = document.getElementById('projectsGrid');
-    if (!skel || !grid) return;
-
-    if (show) {
-        skel.classList.remove('hidden');
-        grid.classList.add('hidden');
-    } else {
-        skel.classList.add('hidden');
-        grid.classList.remove('hidden');
-    }
-}
-
-// =========================================
-// 3. SISTEM MULTI-HALAMAN + NATIVE VIEW TRANSITIONS API
-// =========================================
-const sidebar = document.getElementById('sidebar');
-const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-
-function closeMobileSidebar() {
-    sidebar.classList.remove('open');
-    sidebarBackdrop.classList.remove('active');
-}
-
-document.getElementById('openSidebarBtn').addEventListener('click', () => {
-    sidebar.classList.add('open');
-    sidebarBackdrop.classList.add('active');
-});
-
-document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
-sidebarBackdrop.addEventListener('click', closeMobileSidebar);
-
-const projectAccordionGroup = document.getElementById('projectAccordionGroup');
-document.getElementById('toggleProjectMenuBtn').addEventListener('click', () => {
-    projectAccordionGroup.classList.toggle('open');
-});
-
-function performPageUpdate(pageName, semesterId = null) {
-    activePage = pageName;
-
-    if (window.scrollY > 0) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-
-    document.querySelectorAll('.page-view').forEach(sec => sec.classList.remove('active'));
-    const targetSection = document.getElementById(`page-${pageName}`);
-    if (targetSection) {
+    const switchView = () => {
+        document.querySelectorAll('.page-view').forEach(sec => sec.classList.remove('active'));
         targetSection.classList.add('active');
-    }
+        currentActivePage = pageId;
 
-    document.querySelectorAll('.sidebar-links a.nav-item, .submenu-link').forEach(el => {
-        el.classList.remove('active');
-    });
-
-    if (pageName === 'projects') {
-        if (semesterId) activeSemesterId = semesterId;
-        projectAccordionGroup.classList.add('open');
-
-        const activeSub = projectSubmenus.find(s => s.id === activeSemesterId) || projectSubmenus[0];
-        if (activeSub) {
-            activeSemesterId = activeSub.id;
-            document.getElementById('projectBreadcrumbSemester').textContent = activeSub.label;
-            document.getElementById('projectPageMainTitle').innerHTML = `Tugas Projek — <span class="shimmer-gradient-text">${activeSub.label}</span>`;
-            document.getElementById('mobilePageTitle').textContent = activeSub.label;
-
-            const subLink = document.querySelector(`.submenu-link[data-sem-id="${activeSub.id}"]`);
-            if (subLink) subLink.classList.add('active');
-        }
-
-        activeCategoryFilter = 'all';
-        if (!isInitialCloudLoaded) {
-            showProjectsSkeleton(true);
-        } else {
-            showProjectsSkeleton(false);
-            renderProjectsForActiveSemester();
-        }
-    } else {
-        const navLink = document.querySelector(`.sidebar-links a.nav-item[data-page="${pageName}"]`);
-        if (navLink) {
-            navLink.classList.add('active');
-            document.getElementById('mobilePageTitle').textContent = navLink.textContent.trim();
-        }
-    }
-
-    updateMultiLayerParallax();
-    observeScrollRevealElements();
-    closeMobileSidebar();
-}
-
-function switchPage(pageName, semesterId = null) {
-    if (activePage === pageName && (!semesterId || activeSemesterId === semesterId)) {
-        closeMobileSidebar();
-        return;
-    }
-
-    sfx.playTransition();
-
-    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.startViewTransition(() => {
-            performPageUpdate(pageName, semesterId);
+        document.querySelectorAll('.sidebar a.nav-item, .sidebar a.submenu-link').forEach(link => {
+            link.classList.remove('active');
+            const href = link.getAttribute('href');
+            const dataPage = link.getAttribute('data-page');
+            if (dataPage === pageId || href === `#${pageId}`) {
+                link.classList.add('active');
+            }
         });
+
+        // Tutup sidebar mobile jika terbuka
+        document.querySelector('.sidebar')?.classList.remove('open');
+        document.querySelector('.sidebar-backdrop')?.classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    playClickSound();
+    if (document.startViewTransition) {
+        document.startViewTransition(switchView);
     } else {
-        performPageUpdate(pageName, semesterId);
+        switchView();
     }
 }
 
-document.querySelectorAll('.sidebar-links a.nav-item[data-page]').forEach(link => {
-    link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const page = link.getAttribute('data-page');
-        switchPage(page);
-    });
-});
-
-document.getElementById('heroExploreProjectsBtn').addEventListener('click', () => {
-    const firstSem = projectSubmenus[0] ? projectSubmenus[0].id : 'sem-1';
-    switchPage('projects', firstSem);
-});
-
-document.getElementById('statTotalProjectsBox').addEventListener('click', () => {
-    const firstSem = projectSubmenus[0] ? projectSubmenus[0].id : 'sem-1';
-    switchPage('projects', firstSem);
-});
-
-document.querySelectorAll('[data-goto-page]').forEach(el => {
-    el.addEventListener('click', () => {
-        switchPage(el.getAttribute('data-goto-page'));
-    });
-});
-
-function syncContactLinksToUI() {
-    Object.keys(contactLinks).forEach(key => {
-        const inputEl = document.querySelector(`.link-sync-input[data-link-key="${key}"]`);
-        const anchorEl = document.querySelector(`a[data-link-target="${key}"]`);
-        if (inputEl) inputEl.value = contactLinks[key];
-        if (anchorEl) anchorEl.href = contactLinks[key] || '#';
-    });
-}
-
-document.querySelectorAll('.link-sync-input').forEach(input => {
-    input.addEventListener('input', () => {
-        const key = input.getAttribute('data-link-key');
-        const val = input.value.trim();
-        contactLinks[key] = val;
-        const anchorEl = document.querySelector(`a[data-link-target="${key}"]`);
-        if (anchorEl) anchorEl.href = val || '#';
-    });
-});
-
-function animateCounter(el, targetValue) {
-    if (!el) return;
-    const startVal = parseInt(el.textContent) || 0;
-    if (startVal === targetValue) return;
-    const duration = 450;
-    const startTime = performance.now();
-
-    function step(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.round(startVal + (targetValue - startVal) * eased);
-        if (progress < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-}
-
-function renderProjectSubmenus() {
-    const submenuList = document.getElementById('projectSubmenuList');
-    const semesterSelect = document.getElementById('projSemesterSelect');
-    submenuList.innerHTML = '';
-    semesterSelect.innerHTML = '';
-
-    projectSubmenus.forEach((sub, index) => {
-        const count = showcaseProjects.filter(p => (p.semesterId || 'sem-1') === sub.id).length;
-
-        const li = document.createElement('li');
-        li.className = 'submenu-item-row';
-        li.innerHTML = `
-            <a href="#projects-${sub.id}" class="submenu-link ios-squish sfx-hover ${activePage === 'projects' && activeSemesterId === sub.id ? 'active' : ''}" data-sem-id="${sub.id}">
-                <span class="editable submenu-label-text" data-sub-index="${index}">${sub.label}</span>
-                <span class="submenu-count">${count}</span>
-            </a>
-            ${projectSubmenus.length > 1 ? `<button type="button" class="edit-only-box delete-submenu-btn ios-squish" data-sub-index="${index}" title="Hapus Sub-Menu">&times;</button>` : ''}
-        `;
-        submenuList.appendChild(li);
-
-        const opt = document.createElement('option');
-        opt.value = sub.id;
-        opt.textContent = sub.label;
-        semesterSelect.appendChild(opt);
-    });
-
-    submenuList.querySelectorAll('.submenu-link').forEach(link => {
+function initNavigation() {
+    // Menu utama sidebar
+    document.querySelectorAll('.sidebar-links > li > a.nav-item').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
-            if (isEditingMode && e.target.classList.contains('editable')) return;
-            const semId = link.getAttribute('data-sem-id');
-            switchPage('projects', semId);
+            const target = link.getAttribute('data-page') || link.getAttribute('href')?.replace('#', '');
+            if (target) navigateToPage(target);
         });
     });
 
-    submenuList.querySelectorAll('.submenu-label-text').forEach(el => {
-        el.addEventListener('input', () => {
-            const idx = parseInt(el.getAttribute('data-sub-index'));
-            projectSubmenus[idx].label = el.textContent.trim() || `Semester ${idx + 1}`;
+    // Accordion Tugas Projek
+    const accordionBtn = document.querySelector('.accordion-toggle-btn');
+    const accordionGroup = document.querySelector('.sidebar-accordion-group');
+    if (accordionBtn && accordionGroup) {
+        accordionBtn.addEventListener('click', () => {
+            playClickSound();
+            accordionGroup.classList.toggle('open');
         });
-    });
+    }
 
-    submenuList.querySelectorAll('.delete-submenu-btn').forEach(btn => {
+    // Tombol cepat di Hero & Stats
+    document.querySelectorAll('[data-goto]').forEach(btn => {
         btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const idx = parseInt(btn.getAttribute('data-sub-index'));
-            if (confirm(`Hapus folder "${projectSubmenus[idx].label}"?`)) {
-                projectSubmenus.splice(idx, 1);
-                if (!projectSubmenus.find(s => s.id === activeSemesterId)) {
-                    activeSemesterId = projectSubmenus[0].id;
-                }
-                renderProjectSubmenus();
-                saveAllToCloud(true);
-            }
+            e.preventDefault();
+            navigateToPage(btn.getAttribute('data-goto'));
         });
     });
 
-    animateCounter(document.getElementById('homeTotalProjects'), showcaseProjects.length);
-    animateCounter(document.getElementById('homeTotalSemesters'), projectSubmenus.length);
+    // Sidebar Mobile Toggle
+    const mobileToggle = document.querySelector('.mobile-sidebar-toggle');
+    const closeSidebarBtn = document.querySelector('.close-sidebar-btn');
+    const sidebar = document.querySelector('.sidebar');
+    const backdrop = document.querySelector('.sidebar-backdrop');
+
+    if (mobileToggle && sidebar) {
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.add('open');
+            backdrop?.classList.add('active');
+        });
+    }
+    const closeSidebar = () => {
+        sidebar?.classList.remove('open');
+        backdrop?.classList.remove('active');
+    };
+    closeSidebarBtn?.addEventListener('click', closeSidebar);
+    backdrop?.addEventListener('click', closeSidebar);
+
+    // Tombol Sound Toggle
+    const soundBtn = document.querySelector('.sound-toggle-btn');
+    if (soundBtn) {
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.classList.toggle('muted', !soundEnabled);
+            const icon = soundBtn.querySelector('i');
+            if (icon) {
+                icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+            }
+            if (soundEnabled) playClickSound();
+        });
+    }
 }
 
-document.getElementById('addSubmenuBtn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    document.getElementById('addSubmenuModal').style.display = 'flex';
-});
+/* =========================================
+   3. RENDER FOLDER SEMESTER & TUGAS PROJEK
+   ========================================= */
+function renderSemesterSubmenu() {
+    const submenu = document.querySelector('.sidebar-submenu');
+    if (!submenu) return;
 
-document.getElementById('confirmAddSubmenuBtn').addEventListener('click', () => {
-    const label = document.getElementById('newSubmenuLabel').value.trim();
-    if (!label) return alert("Nama sub-menu tidak boleh kosong!");
+    submenu.innerHTML = portfolioData.semesters.map((sem, idx) => {
+        const count = portfolioData.projects.filter(p => p.semesterId === sem.id).length;
+        return `
+            <li class="submenu-item-row">
+                <a href="#projects" class="submenu-link ios-squish" data-sem-id="${sem.id}">
+                    <span>${escapeHtml(sem.name)}</span>
+                    <span class="submenu-count">${count}</span>
+                </a>
+                <button type="button" class="delete-submenu-btn edit-only-box" data-sem-idx="${idx}" title="Hapus Folder Semester">&times;</button>
+            </li>
+        `;
+    }).join('');
 
-    const newId = `sem-${Date.now()}`;
-    projectSubmenus.push({ id: newId, label });
-    document.getElementById('newSubmenuLabel').value = '';
-    document.getElementById('addSubmenuModal').style.display = 'none';
+    submenu.querySelectorAll('.submenu-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const semId = link.getAttribute('data-sem-id');
+            openSemesterProjects(semId);
+            submenu.querySelectorAll('.submenu-link').forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+        });
+    });
 
-    renderProjectSubmenus();
-    saveAllToCloud(true);
-    switchPage('projects', newId);
-});
-
-// =========================================
-// 4. KONTROL HAPUS SEMUA TEKS SAAT MODE EDIT
-// =========================================
-function attachTextDeleteControls() {
-    document.querySelectorAll('.editable').forEach(el => {
-        if (el.classList.contains('submenu-label-text')) return;
-        if (el.parentElement && el.parentElement.classList.contains('editable-wrapper')) return;
-
-        const wrapper = document.createElement('span');
-        wrapper.className = 'editable-wrapper';
-        el.parentNode.insertBefore(wrapper, el);
-        wrapper.appendChild(el);
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'delete-text-btn';
-        delBtn.innerHTML = '&times;';
-        delBtn.title = 'Hapus teks ini';
-
-        delBtn.addEventListener('click', (e) => {
+    submenu.querySelectorAll('.delete-submenu-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-
-            el.innerHTML = '';
-            const key = el.getAttribute('data-key');
-            if (key && !deletedTextKeys.includes(key)) {
-                deletedTextKeys.push(key);
+            const idx = Number(btn.dataset.semIdx);
+            const sem = portfolioData.semesters[idx];
+            if (!sem) return;
+            if (confirm(`Hapus folder "${sem.name}" beserta semua projek di dalamnya?`)) {
+                portfolioData.projects = portfolioData.projects.filter(p => p.semesterId !== sem.id);
+                portfolioData.semesters.splice(idx, 1);
+                savePortfolioData();
+                renderSemesterSubmenu();
+                renderProjectsPage();
+                showToast(`Folder ${sem.name} dihapus.`);
             }
-
-            if (el.classList.contains('dynamic-field')) {
-                const idx = parseInt(el.getAttribute('data-index'));
-                const field = el.getAttribute('data-field');
-                if (extraSkills[idx]) extraSkills[idx][field] = '';
-            } else if (el.classList.contains('dynamic-proj-field')) {
-                const realIdx = parseInt(el.getAttribute('data-real-index'));
-                const field = el.getAttribute('data-field');
-                if (showcaseProjects[realIdx]) showcaseProjects[realIdx][field] = '';
-            }
-
-            wrapper.style.display = 'none';
-            saveAllToCloud(true);
         });
-
-        wrapper.appendChild(delBtn);
     });
 }
 
-// =========================================
-// 5. PARSER VIDEO YOUTUBE & TIKTOK
-// =========================================
-function extractYouTubeId(url) {
-    if (!url) return null;
-    const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-    const match = url.match(regExp);
-    return match ? match[1] : null;
-}
+function initAddSemesterButton() {
+    const addSemBtn = document.querySelector('.btn-mini-add') || document.getElementById('addSemesterBtn');
+    if (!addSemBtn || addSemBtn.dataset.bound) return;
+    addSemBtn.dataset.bound = 'true';
 
-function extractTikTokId(url) {
-    if (!url) return null;
-    const match = url.match(/video\/(\d+)/);
-    return match ? match[1] : null;
-}
-
-// =========================================
-// 6. PEMILIH IKON (ICON PICKER)
-// =========================================
-const ICON_OPTIONS = [
-    "fas fa-network-wired", "fas fa-server", "fas fa-router", "fas fa-wifi",
-    "fas fa-shield-alt", "fas fa-terminal", "fas fa-microchip", "fas fa-wave-square",
-    "fas fa-play-circle", "fab fa-youtube", "fab fa-tiktok", "fas fa-video",
-    "fas fa-cloud", "fas fa-database", "fas fa-lock", "fas fa-code",
-    "fas fa-laptop-code", "fas fa-desktop", "fas fa-hdd", "fas fa-memory",
-    "fas fa-tools", "fas fa-cogs", "fas fa-project-diagram", "fas fa-sitemap",
-    "fas fa-certificate", "fas fa-award", "fas fa-star", "fas fa-graduation-cap",
-    "fas fa-folder-open", "fas fa-home", "fas fa-user-astronaut", "fas fa-envelope"
-];
-
-let activeIconTarget = null;
-
-function initIconPicker() {
-    const grid = document.getElementById('iconGridPicker');
-    grid.innerHTML = '';
-
-    ICON_OPTIONS.forEach(iconClass => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'icon-option-btn ios-squish';
-        btn.innerHTML = `<i class="${iconClass}"></i>`;
-
-        btn.addEventListener('click', () => {
-            if (!activeIconTarget) return;
-
-            if (activeIconTarget.type === 'static') {
-                const key = activeIconTarget.key;
-                savedIcons[key] = iconClass;
-                const iconEl = document.querySelector(`.editable-icon[data-icon-key="${key}"]`);
-                if (iconEl) iconEl.className = `${iconClass} editable-icon`;
-            } else if (activeIconTarget.type === 'dynamic') {
-                const { arrName, index } = activeIconTarget;
-                if (arrName === 'extraSkills') extraSkills[index].icon = iconClass;
-                if (arrName === 'extraSidebarItems') extraSidebarItems[index].icon = iconClass;
-                renderDynamicElements();
-            }
-
-            document.getElementById('iconPickerModal').style.display = 'none';
-            saveAllToCloud(true);
-        });
-
-        grid.appendChild(btn);
-    });
-}
-
-document.addEventListener('click', (e) => {
-    if (!isEditingMode) return;
-
-    const badgeTrigger = e.target.closest('.icon-picker-trigger');
-    if (badgeTrigger) {
+    addSemBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        const nextNum = portfolioData.semesters.length + 1;
+        const name = prompt('Nama folder semester baru:', `Semester ${nextNum}`);
+        if (!name || !name.trim()) return;
 
-        const staticIcon = badgeTrigger.querySelector('.editable-icon[data-icon-key]');
-        if (staticIcon) {
-            activeIconTarget = { type: 'static', key: staticIcon.getAttribute('data-icon-key') };
-            document.getElementById('iconPickerModal').style.display = 'flex';
-            return;
-        }
-
-        const dynIcon = badgeTrigger.querySelector('.dynamic-icon');
-        if (dynIcon) {
-            activeIconTarget = {
-                type: 'dynamic',
-                arrName: dynIcon.getAttribute('data-array'),
-                index: parseInt(dynIcon.getAttribute('data-index'))
-            };
-            document.getElementById('iconPickerModal').style.display = 'flex';
-            return;
-        }
-    }
-
-    const sidebarIcon = e.target.closest('.sidebar-links a.nav-item i, .accordion-left i');
-    if (sidebarIcon) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (sidebarIcon.hasAttribute('data-icon-key')) {
-            activeIconTarget = { type: 'static', key: sidebarIcon.getAttribute('data-icon-key') };
-            document.getElementById('iconPickerModal').style.display = 'flex';
-        }
-    }
-});
-
-// =========================================
-// 7. PENYIMPANAN GAMBAR HD RINGAN DI FIRESTORE
-// =========================================
-function compressImageForFirestore(file, maxWidth = 1280, quality = 0.8) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => {
-                let width = img.width;
-                let height = img.height;
-                if (width > maxWidth) {
-                    height = Math.round((height * maxWidth) / width);
-                    width = maxWidth;
-                }
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
-
-                let dataUrl = canvas.toDataURL('image/webp', quality);
-                if (dataUrl.length > 780000) {
-                    dataUrl = canvas.toDataURL('image/webp', 0.6);
-                }
-                resolve(dataUrl);
-            };
-            img.onerror = reject;
-            img.src = event.target.result;
+        const newSem = {
+            id: 'sem_' + Date.now(),
+            name: name.trim()
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        portfolioData.semesters.push(newSem);
+        savePortfolioData();
+        renderSemesterSubmenu();
+        openSemesterProjects(newSem.id);
+        showToast(`Folder "${newSem.name}" berhasil dibuat!`);
     });
 }
 
-async function saveMediaToFirestore(mediaKey, dataUrl) {
-    const mediaDocRef = doc(db, "portfolio_media", mediaKey);
-    await setDoc(mediaDocRef, { imageData: dataUrl, updatedAt: Date.now() });
+let activeSemesterId = 'sem1';
+
+function openSemesterProjects(semId) {
+    activeSemesterId = semId;
+    currentSemesterFilter = 'all';
+    navigateToPage('projects');
+    renderProjectsPage();
 }
 
-async function loadMediaFromFirestore(mediaKey) {
-    const mediaDocRef = doc(db, "portfolio_media", mediaKey);
-    const snap = await getDoc(mediaDocRef);
-    return snap.exists() ? snap.data().imageData : null;
-}
+function renderProjectsPage() {
+    const semObj = portfolioData.semesters.find(s => s.id === activeSemesterId) || portfolioData.semesters[0];
+    if (!semObj) return;
+    activeSemesterId = semObj.id;
 
-// =========================================
-// 8. INTERACTIVE 3D CARD TILT + SPECULAR GLARE + SPOTLIGHT BORDER
-// =========================================
-function initMicrointeractions() {
-    if (isTouchDevice) return;
+    const heading = document.querySelector('#projects .page-heading');
+    const breadcrumb = document.querySelector('#projects .breadcrumb-text');
+    if (breadcrumb) breadcrumb.innerHTML = `Tugas Projek / <strong>${escapeHtml(semObj.name)}</strong>`;
+    if (heading) heading.innerHTML = `Tugas Projek — <span>${escapeHtml(semObj.name)}</span>`;
 
-    document.querySelectorAll('.interactive-card').forEach(card => {
-        if (card.dataset.tiltBound) return;
-        card.dataset.tiltBound = "true";
+    const semProjects = portfolioData.projects.filter(p => p.semesterId === semObj.id);
 
-        card.addEventListener('mousemove', (e) => {
-            if (isEditingMode) return;
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-
-            card.style.setProperty('--mouse-x', `${x}px`);
-            card.style.setProperty('--mouse-y', `${y}px`);
-
-            const glareX = rect.width - x;
-            const glareY = rect.height - y;
-            card.style.setProperty('--glare-x', `${glareX}px`);
-            card.style.setProperty('--glare-y', `${glareY}px`);
-
-            if (card.classList.contains('ios-spring-card')) {
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const isLargeCard = rect.width > 520;
-                const maxTilt = isLargeCard ? 3.2 : 6.5;
-
-                const rotateX = ((y - centerY) / centerY) * -maxTilt;
-                const rotateY = ((x - centerX) / centerX) * maxTilt;
-                card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-6px) scale(1.015)`;
-            }
+    // Filter berdasarkan Guru / Kategori
+    const teachers = [...new Set(semProjects.map(p => p.teacher).filter(Boolean))];
+    const filterContainer = document.querySelector('#projects .filter-buttons');
+    if (filterContainer) {
+        let filterHtml = `
+            <button type="button" class="filter-btn frosted-pill ${currentSemesterFilter === 'all' ? 'active' : ''}" data-filter="all">
+                <i class="fa-solid fa-layer-group"></i> Semua <span class="filter-count">${semProjects.length}</span>
+            </button>
+        `;
+        teachers.forEach(teacher => {
+            const count = semProjects.filter(p => p.teacher === teacher).length;
+            filterHtml += `
+                <button type="button" class="filter-btn frosted-pill ${currentSemesterFilter === teacher ? 'active' : ''}" data-filter="${escapeHtml(teacher)}">
+                    <i class="fa-solid fa-tag"></i> ${escapeHtml(teacher)} <span class="filter-count">${count}</span>
+                </button>
+            `;
         });
+        filterContainer.innerHTML = filterHtml;
 
-        card.addEventListener('mouseleave', () => {
-            if (card.classList.contains('ios-spring-card')) {
-                card.style.transform = '';
-                updateMultiLayerParallax();
-            }
+        filterContainer.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                playClickSound();
+                currentSemesterFilter = btn.getAttribute('data-filter');
+                renderProjectsPage();
+            });
         });
-    });
-}
-
-// =========================================
-// 9. SIMPAN KE CLOUD FIRESTORE
-// =========================================
-async function saveAllToCloud(showAlert = false) {
-    if (!currentUser) return;
-
-    const textData = {};
-    document.querySelectorAll('.editable[data-key]').forEach(el => {
-        const key = el.getAttribute('data-key');
-        const cleanText = el.innerHTML.trim();
-        textData[key] = cleanText;
-        if (!cleanText && !deletedTextKeys.includes(key)) {
-            deletedTextKeys.push(key);
-        }
-    });
-
-    try {
-        await setDoc(portfolioDocRef, { 
-            texts: textData,
-            contactLinks,
-            deletedTextKeys,
-            deletedStaticCards,
-            savedIcons,
-            projectSubmenus,
-            extraSidebarItems,
-            extraSkills,
-            showcaseProjects
-        }, { merge: true });
-
-        if (showAlert) {
-            sfx.playSuccess();
-            showToast("Tersimpan ke Cloud!");
-        }
-    } catch (error) {
-        console.error("Gagal menyimpan ke Cloud:", error);
-        showToast("Gagal menyimpan: " + error.message, 4000);
     }
-}
 
-function showToast(msg, duration = 2400) {
-    const toast = document.getElementById('uploadToast');
-    const text = document.getElementById('uploadProgressText');
-    text.textContent = msg;
-    toast.classList.remove('hidden');
-    if (duration > 0) setTimeout(() => toast.classList.add('hidden'), duration);
-}
+    const filtered = currentSemesterFilter === 'all'
+        ? semProjects
+        : semProjects.filter(p => p.teacher === currentSemesterFilter);
 
-// =========================================
-// 10. RENDER KEAHLIAN & HALAMAN PROJECT SEMESTER
-// =========================================
-function renderDynamicElements() {
-    deletedStaticCards.forEach(staticKey => {
-        const el = document.querySelector(`[data-static-card="${staticKey}"]`);
-        if (el) el.remove();
-    });
-
-    renderProjectSubmenus();
-    syncContactLinksToUI();
-
-    const skillsGrid = document.getElementById('skillsGrid');
-    skillsGrid.querySelectorAll('.dynamic-col').forEach(el => el.remove());
-    extraSkills.forEach((col, index) => {
-        const card = document.createElement('div');
-        card.className = 'skill-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover dynamic-col';
-        card.innerHTML = `
-            <div class="card-glare"></div>
-            <button class="edit-only-box delete-card-btn ios-squish" data-type="skill" data-index="${index}" title="Hapus Kartu"><i class="fas fa-trash"></i></button>
-            <div class="icon-badge icon-picker-trigger" title="Klik untuk ganti ikon">
-                <i class="${col.icon || 'fas fa-microchip'} dynamic-icon spin-hover-icon" data-array="extraSkills" data-index="${index}"></i>
-            </div>
-            <h3 class="editable dynamic-field" data-array="extraSkills" data-index="${index}" data-field="title">${col.title}</h3>
-            <p class="editable dynamic-field" data-array="extraSkills" data-index="${index}" data-field="desc">${col.desc}</p>
+    const statusBar = document.querySelector('#projects .showcase-status-bar');
+    if (statusBar) {
+        statusBar.innerHTML = `
+            <span>Menampilkan: <strong>${currentSemesterFilter === 'all' ? `Semua di ${escapeHtml(semObj.name)}` : escapeHtml(currentSemesterFilter)}</strong></span>
+            <span class="item-count-badge">${filtered.length} item</span>
         `;
-        skillsGrid.appendChild(card);
-    });
+    }
 
-    document.querySelectorAll('#skillsGrid .delete-card-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const staticKey = e.currentTarget.getAttribute('data-static-key');
-            if (staticKey) {
-                if (!deletedStaticCards.includes(staticKey)) deletedStaticCards.push(staticKey);
-                renderDynamicElements();
-                saveAllToCloud(true);
-                return;
-            }
-            const idx = parseInt(e.currentTarget.getAttribute('data-index'));
-            extraSkills.splice(idx, 1);
-            renderDynamicElements();
-            saveAllToCloud(true);
-        });
-    });
+    const grid = document.querySelector('#projects .media-showcase-grid');
+    if (!grid) return;
 
-    document.querySelectorAll('.dynamic-field').forEach(el => {
-        el.addEventListener('input', () => {
-            const idx = parseInt(el.getAttribute('data-index'));
-            const field = el.getAttribute('data-field');
-            extraSkills[idx][field] = el.innerHTML;
-        });
-    });
-
-    showProjectsSkeleton(false);
-    renderProjectsForActiveSemester();
-    attachTextDeleteControls();
-    applyEditModeState();
-    initMicrointeractions();
-    observeScrollRevealElements();
-    updateMultiLayerParallax();
-}
-
-function renderProjectsForActiveSemester() {
-    const projectsGrid = document.getElementById('projectsGrid');
-    const filterContainer = document.getElementById('projectFilterButtons');
-    projectsGrid.innerHTML = '';
-    filterContainer.innerHTML = '';
-
-    const semesterProjects = showcaseProjects
-        .map((proj, realIndex) => ({ ...proj, realIndex }))
-        .filter(proj => (proj.semesterId || 'sem-1') === activeSemesterId);
-
-    const categoryCounts = {};
-    semesterProjects.forEach(p => {
-        const cat = p.category || 'Umum';
-        categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
-    });
-
-    const allBtn = document.createElement('button');
-    allBtn.className = `filter-btn frosted-pill ios-spring-btn ripple-trigger sfx-hover ${activeCategoryFilter === 'all' ? 'active' : ''}`;
-    allBtn.innerHTML = `<i class="fas fa-layer-group"></i> Semua <span class="filter-count">${semesterProjects.length}</span>`;
-    allBtn.addEventListener('click', () => {
-        activeCategoryFilter = 'all';
-        renderProjectsForActiveSemester();
-    });
-    filterContainer.appendChild(allBtn);
-
-    Object.keys(categoryCounts).forEach(cat => {
-        const btn = document.createElement('button');
-        btn.className = `filter-btn frosted-pill ios-spring-btn ripple-trigger sfx-hover ${activeCategoryFilter === cat ? 'active' : ''}`;
-        btn.innerHTML = `<i class="fas fa-tag"></i> ${cat} <span class="filter-count">${categoryCounts[cat]}</span>`;
-        btn.addEventListener('click', () => {
-            activeCategoryFilter = cat;
-            renderProjectsForActiveSemester();
-        });
-        filterContainer.appendChild(btn);
-    });
-
-    const filteredList = semesterProjects.filter(p => 
-        activeCategoryFilter === 'all' || (p.category || 'Umum') === activeCategoryFilter
-    );
-
-    const activeSub = projectSubmenus.find(s => s.id === activeSemesterId);
-    const semName = activeSub ? activeSub.label : 'Semester';
-    const filterLabel = activeCategoryFilter === 'all' ? `Semua di ${semName}` : activeCategoryFilter;
-
-    document.getElementById('activeFilterLabel').innerHTML = `Menampilkan: <strong>${filterLabel}</strong>`;
-    document.getElementById('totalProjectCountBadge').textContent = `${filteredList.length} item`;
-
-    if (filteredList.length === 0) {
-        projectsGrid.innerHTML = `
-            <div class="empty-projects-placeholder frosted-card scroll-reveal">
-                <i class="fas fa-folder-open"></i>
-                <p>Belum ada tugas atau project di ${semName}.</p>
-                <small>Masuk sebagai admin lalu klik <strong>"Tambah Konten / Project"</strong> di pojok kanan atas untuk menambahkan video YouTube, TikTok, foto, atau tautan.</small>
+    if (!filtered.length) {
+        grid.innerHTML = `
+            <div class="empty-projects-placeholder frosted-card">
+                <i class="fa-regular fa-folder-open"></i>
+                <h3>Belum Ada Konten di ${escapeHtml(semObj.name)}</h3>
+                <p>Aktifkan <b>Mode Edit</b> lalu klik <b>+ Tambah Konten / Project</b> untuk mengunggah tugas atau dokumentasi.</p>
             </div>
         `;
-        observeScrollRevealElements();
         return;
     }
 
-    filteredList.slice().reverse().forEach(proj => {
-        const card = document.createElement('div');
-        card.className = 'project-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover';
-
-        let mediaHtml = '';
-        if (proj.mediaType === 'youtube' && proj.youtubeId) {
-            mediaHtml = `
-                <div class="project-media-wrapper">
-                    <iframe src="https://www.youtube.com/embed/${proj.youtubeId}" title="${proj.title}" allowfullscreen loading="lazy"></iframe>
+    grid.innerHTML = filtered.map(proj => {
+        const mediaHtml = buildProjectMediaHtml(proj);
+        return `
+            <article class="project-card frosted-card spotlight-card interactive-card ios-spring-card">
+                <div class="card-glare"></div>
+                <button type="button" class="delete-card-btn edit-only-box" data-proj-id="${proj.id}" title="Hapus Project">&times;</button>
+                ${mediaHtml}
+                <div class="project-meta-badges">
+                    <span class="tag">${escapeHtml(proj.category || 'TJKT')}</span>
+                    ${proj.teacher ? `<span class="teacher-tag"><i class="fa-solid fa-user-tie"></i> ${escapeHtml(proj.teacher)}</span>` : ''}
                 </div>
-            `;
-        } else if (proj.mediaType === 'tiktok') {
-            const tiktokId = extractTikTokId(proj.mediaUrl);
-            if (tiktokId) {
-                mediaHtml = `
-                    <div class="project-media-wrapper">
-                        <iframe src="https://www.tiktok.com/embed/v2/${tiktokId}" title="${proj.title}" allowfullscreen loading="lazy"></iframe>
-                    </div>
-                `;
-            } else {
-                mediaHtml = `
-                    <div class="project-media-wrapper">
-                        <div class="tiktok-embed-box">
-                            <i class="fab fa-tiktok"></i>
-                            <a href="${proj.mediaUrl}" target="_blank" rel="noopener" class="btn primary ios-spring-btn ripple-trigger" style="padding: 0.45rem 1rem; font-size: 0.82rem;">Tonton di TikTok</a>
-                        </div>
-                    </div>
-                `;
-            }
-        } else if (proj.mediaType === 'image' && proj.imageData) {
-            mediaHtml = `
-                <div class="project-media-wrapper">
-                    <img src="${proj.imageData}" alt="${proj.title}" loading="lazy">
-                </div>
-            `;
-        }
-
-        const extraLinkHtml = proj.extraLink ? `
-            <a href="${proj.extraLink}" target="_blank" rel="noopener" class="project-link-preview">
-                <i class="fas fa-external-link-alt"></i> ${proj.extraLink}
-            </a>
-        ` : (proj.mediaType === 'link' && proj.mediaUrl ? `
-            <a href="${proj.mediaUrl}" target="_blank" rel="noopener" class="project-link-preview">
-                <i class="fas fa-link"></i> ${proj.mediaUrl}
-            </a>
-        ` : '');
-
-        card.innerHTML = `
-            <div class="card-glare"></div>
-            <button class="edit-only-box delete-card-btn ios-squish" data-real-index="${proj.realIndex}" title="Hapus Project">
-                <i class="fas fa-trash"></i>
-            </button>
-            ${mediaHtml}
-            <div class="project-meta-badges">
-                <span class="tag">${proj.tag || 'PROJECT'}</span>
-                ${proj.category ? `<span class="teacher-tag"><i class="fas fa-user-tie"></i> ${proj.category}</span>` : ''}
-            </div>
-            <h3 class="editable dynamic-proj-field" data-real-index="${proj.realIndex}" data-field="title">${proj.title}</h3>
-            <p class="editable dynamic-proj-field" data-real-index="${proj.realIndex}" data-field="desc">${proj.desc}</p>
-            ${extraLinkHtml}
-            <button type="button" class="btn-card-fullscreen ios-spring-btn ripple-trigger sfx-hover" data-real-index="${proj.realIndex}">
-                <i class="fas fa-play spin-hover-icon"></i> Putar / Lihat Layar Penuh
-            </button>
+                <h3>${escapeHtml(proj.title)}</h3>
+                <p>${escapeHtml(proj.desc)}</p>
+                ${proj.linkUrl ? `<a href="${escapeHtml(proj.linkUrl)}" target="_blank" rel="noopener" class="project-link-preview"><i class="fa-solid fa-link"></i> ${escapeHtml(proj.linkUrl)}</a>` : ''}
+                <button type="button" class="btn-card-fullscreen" data-proj-id="${proj.id}">
+                    <i class="fa-solid fa-expand"></i> Lihat Layar Penuh
+                </button>
+            </article>
         `;
+    }).join('');
 
-        projectsGrid.appendChild(card);
-    });
-
-    projectsGrid.querySelectorAll('.delete-card-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const realIdx = parseInt(btn.getAttribute('data-real-index'));
-            const removed = showcaseProjects.splice(realIdx, 1)[0];
-            if (removed && removed.mediaDocId) {
-                await deleteDoc(doc(db, "portfolio_media", removed.mediaDocId));
-            }
-            renderDynamicElements();
-            saveAllToCloud(true);
-        });
-    });
-
-    projectsGrid.querySelectorAll('.dynamic-proj-field').forEach(el => {
-        el.addEventListener('input', () => {
-            const realIdx = parseInt(el.getAttribute('data-real-index'));
-            const field = el.getAttribute('data-field');
-            if (showcaseProjects[realIdx]) showcaseProjects[realIdx][field] = el.innerHTML;
-        });
-    });
-
-    projectsGrid.querySelectorAll('.btn-card-fullscreen').forEach(btn => {
+    grid.querySelectorAll('.delete-card-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const realIdx = parseInt(btn.getAttribute('data-real-index'));
-            openFullscreenProject(showcaseProjects[realIdx]);
+            const id = btn.getAttribute('data-proj-id');
+            if (confirm('Hapus konten project ini?')) {
+                portfolioData.projects = portfolioData.projects.filter(p => p.id !== id);
+                savePortfolioData();
+                renderSemesterSubmenu();
+                renderProjectsPage();
+                showToast('Project dihapus.');
+            }
         });
     });
 
-    attachTextDeleteControls();
-    applyEditModeState();
-    initMicrointeractions();
-    observeScrollRevealElements();
+    grid.querySelectorAll('.btn-card-fullscreen').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const proj = portfolioData.projects.find(p => p.id === btn.getAttribute('data-proj-id'));
+            if (proj) openFullscreenMedia(proj);
+        });
+    });
 }
 
-function openFullscreenProject(proj) {
-    if (!proj) return;
-    const modal = document.getElementById('fullscreenMediaModal');
-    const titleEl = document.getElementById('fullscreenMediaTitle');
-    const container = document.getElementById('fullscreenMediaContainer');
-
-    titleEl.textContent = proj.title;
-    container.innerHTML = '';
-
-    if (proj.mediaType === 'youtube' && proj.youtubeId) {
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${proj.youtubeId}?autoplay=1" allowfullscreen></iframe>`;
-    } else if (proj.mediaType === 'image' && proj.imageData) {
-        container.innerHTML = `<img src="${proj.imageData}" alt="${proj.title}">`;
-    } else if (proj.mediaType === 'tiktok') {
-        const tiktokId = extractTikTokId(proj.mediaUrl);
-        if (tiktokId) {
-            container.innerHTML = `<iframe src="https://www.tiktok.com/embed/v2/${tiktokId}" allowfullscreen></iframe>`;
-        } else {
-            window.open(proj.mediaUrl, '_blank');
-            return;
+function buildProjectMediaHtml(proj) {
+    if (!proj.mediaUrl) return '';
+    const url = proj.mediaUrl;
+    if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        const ytId = extractYouTubeId(url);
+        if (ytId) {
+            return `<div class="project-media-wrapper"><iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe></div>`;
         }
-    } else if (proj.extraLink || proj.mediaUrl) {
-        window.open(proj.extraLink || proj.mediaUrl, '_blank');
-        return;
+    }
+    if (url.includes('tiktok.com')) {
+        return `
+            <div class="project-media-wrapper">
+                <div class="tiktok-embed-box">
+                    <i class="fa-brands fa-tiktok"></i>
+                    <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn primary" style="padding:0.5rem 1rem;font-size:0.82rem;">Buka Video TikTok</a>
+                </div>
+            </div>
+        `;
+    }
+    return `<div class="project-media-wrapper"><img src="${escapeHtml(url)}" alt="${escapeHtml(proj.title)}" loading="lazy"></div>`;
+}
+
+function extractYouTubeId(url) {
+    const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : null;
+}
+
+function openFullscreenMedia(proj) {
+    let modal = document.getElementById('fullscreenMediaModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'fullscreenMediaModal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="frosted-modal fullscreen-box">
+                <span class="close-modal">&times;</span>
+                <h3 id="fsModalTitle" style="margin-bottom:0.85rem;"></h3>
+                <div class="fullscreen-media-body" id="fsModalBody"></div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('.close-modal').addEventListener('click', () => {
+            modal.style.display = 'none';
+            modal.querySelector('#fsModalBody').innerHTML = '';
+        });
     }
 
+    modal.querySelector('#fsModalTitle').textContent = proj.title;
+    const body = modal.querySelector('#fsModalBody');
+    const ytId = proj.mediaUrl ? extractYouTubeId(proj.mediaUrl) : null;
+    if (ytId) {
+        body.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allowfullscreen></iframe>`;
+    } else if (proj.mediaUrl) {
+        body.innerHTML = `<img src="${escapeHtml(proj.mediaUrl)}" alt="${escapeHtml(proj.title)}">`;
+    } else {
+        body.innerHTML = `<div style="padding:2rem;color:#fff;">${escapeHtml(proj.desc)}</div>`;
+    }
     modal.style.display = 'flex';
 }
 
-// =========================================
-// 11. MODAL TAMBAH KONTEN / PROJECT BARU
-// =========================================
-const addProjectModal = document.getElementById('addProjectModal');
-const projMediaType = document.getElementById('projMediaType');
-const projUrlGroup = document.getElementById('projUrlGroup');
-const projFileGroup = document.getElementById('projFileGroup');
-const projUrlLabel = document.getElementById('projUrlLabel');
-const projMediaUrlInput = document.getElementById('projMediaUrlInput');
-
-document.getElementById('openAddProjectModalBtn').addEventListener('click', () => {
-    document.getElementById('projSemesterSelect').value = activeSemesterId;
-    addProjectModal.style.display = 'flex';
-});
-
-projMediaType.addEventListener('change', () => {
-    const val = projMediaType.value;
-    if (val === 'image') {
-        projUrlGroup.classList.add('hidden');
-        projFileGroup.classList.remove('hidden');
-    } else {
-        projUrlGroup.classList.remove('hidden');
-        projFileGroup.classList.add('hidden');
-
-        if (val === 'youtube') {
-            projUrlLabel.textContent = "Tempel Link Video YouTube";
-            projMediaUrlInput.placeholder = "https://www.youtube.com/watch?v=... atau https://youtu.be/...";
-        } else if (val === 'tiktok') {
-            projUrlLabel.textContent = "Tempel Link Video TikTok";
-            projMediaUrlInput.placeholder = "https://www.tiktok.com/@username/video/...";
-        } else {
-            projUrlLabel.textContent = "Tempel Tautan Link / Google Drive";
-            projMediaUrlInput.placeholder = "https://drive.google.com/... atau https://...";
-        }
+/* =========================================
+   4. FITUR TAMBAH HALAMAN MENU & KOLOM BARU
+   ========================================= */
+function initCustomPagesFeature() {
+    if (!Array.isArray(portfolioData.customPages)) {
+        portfolioData.customPages = [];
     }
-});
 
-document.getElementById('submitNewProjectBtn').addEventListener('click', async () => {
-    if (!currentUser) return alert("Harap login admin terlebih dahulu.");
+    const addPageBtn = document.getElementById('addCustomPageBtn') ||
+                       document.querySelector('.sidebar-add-box button');
 
-    const semesterId = document.getElementById('projSemesterSelect').value || activeSemesterId;
-    const category = document.getElementById('projCategoryInput').value.trim() || "Umum";
-    const mediaType = projMediaType.value;
-    const mediaUrl = projMediaUrlInput.value.trim();
-    const fileInput = document.getElementById('projMediaFileInput');
-    const title = document.getElementById('projTitleInput').value.trim();
-    const tag = document.getElementById('projTagInput').value.trim() || mediaType.toUpperCase();
-    const extraLink = document.getElementById('projExtraLinkInput').value.trim();
-    const desc = document.getElementById('projDescInput').value.trim();
+    if (addPageBtn && !addPageBtn.dataset.bound) {
+        addPageBtn.dataset.bound = 'true';
+        addPageBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
 
-    if (!title) return alert("Judul Karya / Tugas wajib diisi!");
+            const pageTitle = prompt('Masukkan nama halaman menu baru (contoh: Sertifikat, Galeri, Pengalaman):');
+            if (!pageTitle || !pageTitle.trim()) return;
 
-    const submitBtn = document.getElementById('submitNewProjectBtn');
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+            const cleanTitle = pageTitle.trim();
+            const pageId = 'custom_' + Date.now();
 
-    try {
-        let youtubeId = null;
-        let imageData = null;
-        let mediaDocId = null;
+            portfolioData.customPages.push({
+                id: pageId,
+                title: cleanTitle,
+                icon: 'fa-solid fa-layer-group',
+                items: [
+                    {
+                        id: 'col_' + Date.now(),
+                        title: 'Kolom Pertama',
+                        desc: 'Klik teks ini saat Mode Edit untuk mengubah isi kolom.'
+                    }
+                ]
+            });
 
-        if (mediaType === 'youtube') {
-            youtubeId = extractYouTubeId(mediaUrl);
-            if (!youtubeId) throw new Error("Link YouTube tidak valid.");
-        } else if (mediaType === 'tiktok' || mediaType === 'link') {
-            if (!mediaUrl) throw new Error("Harap tempelkan tautan URL terlebih dahulu.");
-        } else if (mediaType === 'image') {
-            const file = fileInput.files[0];
-            if (!file) throw new Error("Harap pilih file foto terlebih dahulu.");
-            showToast("Memproses foto HD...", 0);
-            imageData = await compressImageForFirestore(file, 1280, 0.8);
-            mediaDocId = `proj_img_${Date.now()}`;
-            await saveMediaToFirestore(mediaDocId, imageData);
-        }
+            savePortfolioData();
+            renderCustomPages();
+            navigateToPage(pageId);
+            showToast(`Halaman "${cleanTitle}" berhasil ditambahkan!`);
+        });
+    }
 
-        showcaseProjects.push({
-            id: Date.now(),
-            semesterId,
-            category,
-            mediaType,
-            mediaUrl,
-            youtubeId,
-            mediaDocId,
-            imageData,
-            title,
-            tag,
-            extraLink,
-            desc
+    renderCustomPages();
+}
+
+function renderCustomPages() {
+    const sidebarLinks = document.querySelector('.sidebar-links');
+    const mainContent = document.querySelector('.main-content');
+    const footer = document.querySelector('.frosted-footer');
+    if (!sidebarLinks || !mainContent) return;
+
+    document.querySelectorAll('.custom-nav-item').forEach(el => el.remove());
+    document.querySelectorAll('.custom-page-section').forEach(el => el.remove());
+
+    const pages = Array.isArray(portfolioData.customPages) ? portfolioData.customPages : [];
+
+    pages.forEach((page, pageIndex) => {
+        // 1. Item menu di sidebar
+        const li = document.createElement('li');
+        li.className = 'custom-nav-item';
+        li.innerHTML = `
+            <div class="submenu-item-row" style="display:flex; align-items:center; gap:6px;">
+                <a href="#${page.id}" class="nav-item ios-squish" data-page="${page.id}" style="flex:1;">
+                    <span class="nav-icon-wrap"><i class="${page.icon || 'fa-solid fa-layer-group'}"></i></span>
+                    <span>${escapeHtml(page.title)}</span>
+                </a>
+                <button type="button" class="delete-submenu-btn edit-only-box" title="Hapus Halaman Menu">&times;</button>
+            </div>
+        `;
+
+        li.querySelector('a.nav-item').addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateToPage(page.id);
         });
 
-        await saveAllToCloud(true);
-        activeSemesterId = semesterId;
-        renderDynamicElements();
-        switchPage('projects', semesterId);
-
-        document.getElementById('projCategoryInput').value = '';
-        projMediaUrlInput.value = '';
-        fileInput.value = '';
-        document.getElementById('projTitleInput').value = '';
-        document.getElementById('projTagInput').value = '';
-        document.getElementById('projExtraLinkInput').value = '';
-        document.getElementById('projDescInput').value = '';
-        addProjectModal.style.display = 'none';
-
-    } catch (err) {
-        alert(err.message);
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Simpan & Tampilkan Project';
-    }
-});
-
-// =========================================
-// 12. MUAT DATA DARI CLOUD FIRESTORE (DENGAN SKELETON)
-// =========================================
-async function loadCloudContent() {
-    showProjectsSkeleton(true);
-    try {
-        const docSnap = await getDoc(portfolioDocRef);
-        isInitialCloudLoaded = true;
-        if (docSnap.exists()) {
-            const data = docSnap.data();
-
-            deletedTextKeys = data.deletedTextKeys || [];
-            deletedStaticCards = data.deletedStaticCards || [];
-            if (data.projectSubmenus && data.projectSubmenus.length > 0) {
-                projectSubmenus = data.projectSubmenus;
+        li.querySelector('.delete-submenu-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (confirm(`Hapus halaman menu "${page.title}" beserta seluruh kolomnya?`)) {
+                portfolioData.customPages.splice(pageIndex, 1);
+                savePortfolioData();
+                renderCustomPages();
+                navigateToPage('home');
+                showToast(`Halaman "${page.title}" dihapus.`);
             }
-            if (data.contactLinks) {
-                contactLinks = { ...contactLinks, ...data.contactLinks };
-            }
+        });
 
-            if (data.texts) {
-                document.querySelectorAll('.editable[data-key]').forEach(el => {
-                    const key = el.getAttribute('data-key');
-                    if (deletedTextKeys.includes(key) || data.texts[key] === '') {
-                        el.innerHTML = '';
-                        if (el.parentElement && el.parentElement.classList.contains('editable-wrapper')) {
-                            el.parentElement.style.display = 'none';
-                        }
-                    } else if (data.texts[key]) {
-                        el.innerHTML = data.texts[key];
-                    }
-                });
-            }
+        sidebarLinks.appendChild(li);
 
-            if (data.savedIcons) {
-                savedIcons = data.savedIcons;
-                Object.keys(savedIcons).forEach(key => {
-                    const iconEl = document.querySelector(`.editable-icon[data-icon-key="${key}"]`);
-                    if (iconEl) iconEl.className = `${savedIcons[key]} editable-icon`;
-                });
-            }
+        // 2. Halaman & grid kolom-kolomnya
+        const section = document.createElement('section');
+        section.id = page.id;
+        section.className = 'page-view custom-page-section';
 
-            extraSidebarItems = data.extraSidebarItems || [];
-            extraSkills = data.extraSkills || [];
-            showcaseProjects = data.showcaseProjects || [];
-            renderDynamicElements();
+        const itemsHtml = (page.items || []).map((item, itemIdx) => `
+            <article class="skill-card frosted-card spotlight-card interactive-card ios-spring-card">
+                <div class="card-glare"></div>
+                <button type="button" class="delete-card-btn edit-only-box" data-item-idx="${itemIdx}" title="Hapus Kolom">&times;</button>
+                <div class="icon-badge"><i class="fa-solid fa-cube"></i></div>
+                <h3 class="editable custom-item-title" data-item-idx="${itemIdx}">${escapeHtml(item.title)}</h3>
+                <p class="editable custom-item-desc" data-item-idx="${itemIdx}">${escapeHtml(item.desc)}</p>
+            </article>
+        `).join('');
+
+        section.innerHTML = `
+            <div class="page-container">
+                <div class="frosted-bar">
+                    <div>
+                        <span class="breadcrumb-text">Portofolio / ${escapeHtml(page.title)}</span>
+                        <h2 class="page-heading">${escapeHtml(page.title)}</h2>
+                    </div>
+                    <button type="button" class="btn-add-item edit-only-box add-custom-col-btn">
+                        <i class="fa-solid fa-plus"></i> Tambah Kolom
+                    </button>
+                </div>
+                <div class="media-showcase-grid">
+                    ${itemsHtml || '<div class="empty-projects-placeholder frosted-card"><p>Belum ada kolom. Klik <b>+ Tambah Kolom</b> saat Mode Edit.</p></div>'}
+                </div>
+            </div>
+        `;
+
+        // Tambah kolom baru di halaman tersebut
+        section.querySelector('.add-custom-col-btn').addEventListener('click', () => {
+            const colTitle = prompt('Judul kolom baru:');
+            if (!colTitle || !colTitle.trim()) return;
+            const colDesc = prompt('Isi / deskripsi kolom:') || 'Deskripsi kolom baru.';
+
+            if (!Array.isArray(page.items)) page.items = [];
+            page.items.push({
+                id: 'col_' + Date.now(),
+                title: colTitle.trim(),
+                desc: colDesc.trim()
+            });
+
+            savePortfolioData();
+            renderCustomPages();
+            navigateToPage(page.id);
+            showToast('Kolom baru berhasil ditambahkan!');
+        });
+
+        // Hapus kolom satuan
+        section.querySelectorAll('.delete-card-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.itemIdx);
+                page.items.splice(idx, 1);
+                savePortfolioData();
+                renderCustomPages();
+                navigateToPage(page.id);
+                showToast('Kolom dihapus.');
+            });
+        });
+
+        // Simpan edit langsung pada kolom
+        section.querySelectorAll('.custom-item-title, .custom-item-desc').forEach(el => {
+            el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+            el.addEventListener('blur', () => {
+                const idx = Number(el.dataset.itemIdx);
+                if (!page.items[idx]) return;
+                if (el.classList.contains('custom-item-title')) {
+                    page.items[idx].title = el.textContent.trim();
+                } else {
+                    page.items[idx].desc = el.textContent.trim();
+                }
+                savePortfolioData();
+            });
+        });
+
+        if (footer) {
+            mainContent.insertBefore(section, footer);
         } else {
-            showProjectsSkeleton(false);
-            renderProjectSubmenus();
-            syncContactLinksToUI();
-            attachTextDeleteControls();
-        }
-
-        const [profileData, bgData] = await Promise.all([
-            loadMediaFromFirestore('profileImage'),
-            loadMediaFromFirestore('bgImage')
-        ]);
-
-        if (profileData) document.getElementById('profileImage').src = profileData;
-        if (bgData) document.body.style.backgroundImage = `url('${bgData}')`;
-
-    } catch (error) {
-        isInitialCloudLoaded = true;
-        showProjectsSkeleton(false);
-        console.error("Gagal memuat data dari Firebase:", error);
-    }
-}
-
-// =========================================
-// 13. KONTROL ADMIN, TOMBOL SUARA & EVENT TAMBAHAN
-// =========================================
-const adminLoginBtn = document.getElementById('adminLoginBtn');
-const adminQuickControls = document.getElementById('adminQuickControls');
-const toggleEditModeBtn = document.getElementById('toggleEditModeBtn');
-const loginModal = document.getElementById('loginModal');
-const submitLoginBtn = document.getElementById('submitLoginBtn');
-const adminEmailInput = document.getElementById('adminEmailInput');
-const adminPasswordInput = document.getElementById('adminPasswordInput');
-const logoutAdminBtn = document.getElementById('logoutAdminBtn');
-
-onAuthStateChanged(auth, (user) => {
-    currentUser = user;
-    if (user) {
-        adminLoginBtn.classList.add('hidden');
-        adminQuickControls.classList.remove('hidden');
-        isEditingMode = true;
-        applyEditModeState();
-    } else {
-        adminLoginBtn.classList.remove('hidden');
-        adminQuickControls.classList.add('hidden');
-        isEditingMode = false;
-        applyEditModeState();
-    }
-});
-
-function applyEditModeState() {
-    const editables = document.querySelectorAll('.editable');
-    if (isEditingMode) {
-        document.body.classList.add('editing-active');
-        editables.forEach(el => el.setAttribute('contenteditable', 'true'));
-        toggleEditModeBtn.innerHTML = '<i class="fas fa-check"></i> Selesai Edit';
-        toggleEditModeBtn.classList.remove('view-mode-state');
-    } else {
-        document.body.classList.remove('editing-active');
-        editables.forEach(el => el.removeAttribute('contenteditable'));
-        toggleEditModeBtn.innerHTML = '<i class="fas fa-pen"></i> Mode Edit';
-        toggleEditModeBtn.classList.add('view-mode-state');
-    }
-}
-
-toggleEditModeBtn.addEventListener('click', async () => {
-    if (isEditingMode) {
-        await saveAllToCloud(true);
-        isEditingMode = false;
-    } else {
-        isEditingMode = true;
-    }
-    applyEditModeState();
-});
-
-adminLoginBtn.addEventListener('click', () => {
-    loginModal.style.display = 'flex';
-    adminEmailInput.focus();
-});
-
-document.querySelectorAll('.close-modal').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const modalId = btn.getAttribute('data-close');
-        document.getElementById(modalId).style.display = 'none';
-        if (modalId === 'fullscreenMediaModal') {
-            document.getElementById('fullscreenMediaContainer').innerHTML = '';
-        }
-    });
-});
-
-async function handleFirebaseLogin() {
-    const email = adminEmailInput.value.trim();
-    const password = adminPasswordInput.value;
-    if (!email || !password) return alert("Harap isi email dan password admin!");
-
-    try {
-        submitLoginBtn.textContent = "Memverifikasi...";
-        await signInWithEmailAndPassword(auth, email, password);
-        sfx.playSuccess();
-        loginModal.style.display = 'none';
-        adminEmailInput.value = '';
-        adminPasswordInput.value = '';
-    } catch (error) {
-        alert("Login gagal: " + error.message);
-    } finally {
-        submitLoginBtn.textContent = "Masuk";
-    }
-}
-
-submitLoginBtn.addEventListener('click', handleFirebaseLogin);
-adminPasswordInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') handleFirebaseLogin();
-});
-
-logoutAdminBtn.addEventListener('click', async () => {
-    await signOut(auth);
-});
-
-document.getElementById('addSkillColBtn').addEventListener('click', () => {
-    extraSkills.push({
-        icon: "fas fa-microchip",
-        title: "Keahlian Baru",
-        desc: "Klik teks ini untuk menuliskan deskripsi keahlian."
-    });
-    renderDynamicElements();
-    saveAllToCloud(true);
-});
-
-function setupFirestoreImageUpload(inputId, mediaKey, maxWidth, applyCallback) {
-    const inputEl = document.getElementById(inputId);
-    inputEl.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file || !currentUser) return;
-
-        const instantUrl = URL.createObjectURL(file);
-        applyCallback(instantUrl);
-        showToast("Menyimpan foto ke Cloud...", 0);
-
-        try {
-            const optimizedDataUrl = await compressImageForFirestore(file, maxWidth, 0.82);
-            await saveMediaToFirestore(mediaKey, optimizedDataUrl);
-            applyCallback(optimizedDataUrl);
-            sfx.playSuccess();
-            showToast("Foto tersimpan di Cloud!", 3000);
-        } catch (error) {
-            showToast("Gagal menyimpan foto: " + error.message, 4000);
-        } finally {
-            inputEl.value = '';
+            mainContent.appendChild(section);
         }
     });
 }
 
-setupFirestoreImageUpload('uploadProfile', 'profileImage', 700, (url) => {
-    document.getElementById('profileImage').src = url;
-});
-setupFirestoreImageUpload('uploadBg', 'bgImage', 1600, (url) => {
-    document.body.style.backgroundImage = `url('${url}')`;
-});
+/* =========================================
+   5. RENDER KEAHLIAN (ABOUT) & KONTAK
+   ========================================= */
+function renderSkills() {
+    const grid = document.querySelector('#about .bento-about-grid');
+    if (!grid) return;
 
-document.getElementById('resetAllBtn').addEventListener('click', async () => {
-    if (!currentUser) return;
-    if (confirm("Yakin ingin mereset seluruh konten dan foto di Cloud ke pengaturan awal?")) {
-        await Promise.all([
-            deleteDoc(portfolioDocRef),
-            deleteDoc(doc(db, "portfolio_media", "profileImage")),
-            deleteDoc(doc(db, "portfolio_media", "bgImage"))
-        ]);
-        location.reload();
+    // Pertahankan kartu Profil Singkat di posisi pertama
+    const profileCard = grid.querySelector('.bento-span-2');
+    const profileHtml = profileCard ? profileCard.outerHTML : '';
+
+    const skillsHtml = portfolioData.skills.map((skill, idx) => `
+        <article class="skill-card frosted-card spotlight-card interactive-card ios-spring-card">
+            <div class="card-glare"></div>
+            <button type="button" class="delete-card-btn edit-only-box" data-skill-idx="${idx}" title="Hapus Keahlian">&times;</button>
+            <div class="icon-badge"><i class="${escapeHtml(skill.icon || 'fa-solid fa-microchip')}"></i></div>
+            <h3 class="editable skill-title" data-skill-idx="${idx}">${escapeHtml(skill.title)}</h3>
+            <p class="editable skill-desc" data-skill-idx="${idx}">${escapeHtml(skill.desc)}</p>
+        </article>
+    `).join('');
+
+    grid.innerHTML = profileHtml + skillsHtml;
+
+    grid.querySelectorAll('.delete-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.skillIdx);
+            portfolioData.skills.splice(idx, 1);
+            savePortfolioData();
+            renderSkills();
+            initEditableElements();
+            setEditingState(isEditing);
+            showToast('Keahlian dihapus.');
+        });
+    });
+
+    grid.querySelectorAll('.skill-title, .skill-desc').forEach(el => {
+        el.addEventListener('blur', () => {
+            const idx = Number(el.dataset.skillIdx);
+            if (!portfolioData.skills[idx]) return;
+            if (el.classList.contains('skill-title')) {
+                portfolioData.skills[idx].title = el.textContent.trim();
+            } else {
+                portfolioData.skills[idx].desc = el.textContent.trim();
+            }
+            savePortfolioData();
+        });
+    });
+}
+
+function initAddSkillButton() {
+    const addSkillBtn = document.querySelector('#about .btn-add-item');
+    if (!addSkillBtn || addSkillBtn.dataset.bound) return;
+    addSkillBtn.dataset.bound = 'true';
+
+    addSkillBtn.addEventListener('click', () => {
+        const title = prompt('Nama keahlian baru (contoh: Cloud Computing):');
+        if (!title || !title.trim()) return;
+        const desc = prompt('Deskripsi singkat keahlian:') || 'Penguasaan konfigurasi dan implementasi teknis.';
+        portfolioData.skills.push({
+            id: 'skill_' + Date.now(),
+            icon: 'fa-solid fa-microchip',
+            title: title.trim(),
+            desc: desc.trim()
+        });
+        savePortfolioData();
+        renderSkills();
+        initEditableElements();
+        setEditingState(isEditing);
+        showToast('Keahlian baru ditambahkan!');
+    });
+}
+
+function initAddProjectModal() {
+    const addProjBtn = document.querySelector('#projects .btn-add-item');
+    if (!addProjBtn || addProjBtn.dataset.bound) return;
+    addProjBtn.dataset.bound = 'true';
+
+    addProjBtn.addEventListener('click', () => {
+        const title = prompt('Judul Tugas / Project:');
+        if (!title || !title.trim()) return;
+        const teacher = prompt('Nama Guru Pembimbing (opsional):', 'Pak Hakim') || '';
+        const category = prompt('Kategori (contoh: Networking, Linux, Fiber Optik):', 'Networking') || 'TJKT';
+        const desc = prompt('Deskripsi singkat project:') || 'Dokumentasi praktikum dan konfigurasi.';
+        const mediaUrl = prompt('Link Gambar / YouTube / TikTok (opsional):') || '';
+
+        portfolioData.projects.unshift({
+            id: 'proj_' + Date.now(),
+            semesterId: activeSemesterId,
+            title: title.trim(),
+            teacher: teacher.trim(),
+            category: category.trim(),
+            desc: desc.trim(),
+            mediaUrl: mediaUrl.trim(),
+            linkUrl: mediaUrl.trim()
+        });
+
+        savePortfolioData();
+        renderSemesterSubmenu();
+        renderProjectsPage();
+        showToast('Konten project berhasil ditambahkan!');
+    });
+}
+
+function initContactsSync() {
+    const waInput = document.getElementById('waLinkInput');
+    const ytInput = document.getElementById('ytLinkInput');
+    const ttInput = document.getElementById('ttLinkInput');
+
+    const waBtn = document.querySelector('.wa-btn');
+    const ytBtn = document.querySelector('.yt-btn');
+    const ttBtn = document.querySelector('.tt-btn');
+
+    if (waInput && waBtn) {
+        waInput.value = portfolioData.contacts.waLink;
+        waBtn.href = portfolioData.contacts.waLink;
+        waInput.addEventListener('input', () => {
+            portfolioData.contacts.waLink = waInput.value.trim() || '#';
+            waBtn.href = portfolioData.contacts.waLink;
+            savePortfolioData();
+        });
     }
-});
+    if (ytInput && ytBtn) {
+        ytInput.value = portfolioData.contacts.ytLink;
+        ytBtn.href = portfolioData.contacts.ytLink;
+        ytInput.addEventListener('input', () => {
+            portfolioData.contacts.ytLink = ytInput.value.trim() || '#';
+            ytBtn.href = portfolioData.contacts.ytLink;
+            savePortfolioData();
+        });
+    }
+    if (ttInput && ttBtn) {
+        ttInput.value = portfolioData.contacts.ttLink;
+        ttBtn.href = portfolioData.contacts.ttLink;
+        ttInput.addEventListener('input', () => {
+            portfolioData.contacts.ttLink = ttInput.value.trim() || '#';
+            ttBtn.href = portfolioData.contacts.ttLink;
+            savePortfolioData();
+        });
+    }
+}
 
-['toggleSoundBtn', 'mobileSoundBtn'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) btn.addEventListener('click', () => sfx.toggle());
-});
+/* =========================================
+   6. STATISTIK BERANDA, PROFIL, BG & MODE EDIT
+   ========================================= */
+function updateDashboardStats() {
+    const totalProjEl = document.getElementById('statTotalProjects') || document.querySelectorAll('.stat-number')[0];
+    const totalSemEl = document.getElementById('statTotalSemesters') || document.querySelectorAll('.stat-number')[1];
+    if (totalProjEl) totalProjEl.textContent = portfolioData.projects.length;
+    if (totalSemEl) totalSemEl.textContent = portfolioData.semesters.length;
+}
 
+function applySavedMedia() {
+    if (portfolioData.bgImage) {
+        document.body.style.backgroundImage = `url("${portfolioData.bgImage}")`;
+    }
+    if (portfolioData.profileImage) {
+        const profileImg = document.querySelector('.profile-frame img');
+        if (profileImg) profileImg.src = portfolioData.profileImage;
+    }
+}
+
+function setEditingState(active) {
+    isEditing = active;
+    document.body.classList.toggle('editing-active', active);
+
+    document.querySelectorAll('.editable').forEach(el => {
+        el.setAttribute('contenteditable', active ? 'true' : 'false');
+    });
+
+    const toggleBtn = document.getElementById('toggleEditBtn') || document.querySelector('.btn-pill-finish');
+    if (toggleBtn) {
+        toggleBtn.classList.toggle('view-mode-state', !active);
+        toggleBtn.innerHTML = active
+            ? '<i class="fa-solid fa-check"></i> Selesai Edit'
+            : '<i class="fa-solid fa-pen"></i> Mode Edit';
+    }
+}
+
+function initAdminControls() {
+    const toggleBtn = document.getElementById('toggleEditBtn') || document.querySelector('.btn-pill-finish');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            playClickSound();
+            setEditingState(!isEditing);
+            showToast(isEditing ? 'Mode Edit Aktif — Klik teks untuk mengubah' : 'Perubahan disimpan.');
+        });
+    }
+
+    // Ganti Background
+    const bgBtn = document.getElementById('changeBgBtn') || document.querySelector('[data-action="bg"]');
+    if (bgBtn) {
+        bgBtn.addEventListener('click', () => {
+            const url = prompt('Masukkan URL gambar wallpaper baru (kosongkan untuk reset):', portfolioData.bgImage || '');
+            if (url === null) return;
+            portfolioData.bgImage = url.trim();
+            document.body.style.backgroundImage = portfolioData.bgImage ? `url("${portfolioData.bgImage}")` : '';
+            savePortfolioData();
+            showToast('Background diperbarui!');
+        });
+    }
+
+    // Ganti Foto Profil
+    const profileBadge = document.querySelector('.profile-change-badge') || document.querySelector('.frosted-ring');
+    if (profileBadge) {
+        profileBadge.addEventListener('click', () => {
+            if (!isEditing) return;
+            const url = prompt('Masukkan URL foto profil baru:', portfolioData.profileImage || '');
+            if (!url || !url.trim()) return;
+            portfolioData.profileImage = url.trim();
+            applySavedMedia();
+            savePortfolioData();
+            showToast('Foto profil diperbarui!');
+        });
+    }
+
+    // Reset Data ke Awal
+    const resetBtn = document.getElementById('resetDataBtn') || document.querySelector('.btn-pill-danger');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (confirm('Reset semua data portofolio ke pengaturan awal?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                portfolioData = structuredClone(DEFAULT_PORTFOLIO_DATA);
+                savePortfolioData();
+                location.reload();
+            }
+        });
+    }
+}
+
+/* =========================================
+   7. EFEK 3D TILT GLARE & SCROLL REVEAL
+   ========================================= */
+function initInteractiveGlare() {
+    document.addEventListener('mousemove', (e) => {
+        const card = e.target.closest('.interactive-card, .spotlight-card');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+        card.style.setProperty('--glare-x', `${rect.width - x}px`);
+        card.style.setProperty('--glare-y', `${rect.height - y}px`);
+    });
+}
+
+/* =========================================
+   INISIALISASI UTAMA SAAT DOM SIAP
+   ========================================= */
 document.addEventListener('DOMContentLoaded', () => {
-    sfx.updateButtons();
-    attachTextDeleteControls();
-    initIconPicker();
-    initMicrointeractions();
-    observeScrollRevealElements();
-    updateMultiLayerParallax();
-    loadCloudContent();
+    applySavedMedia();
+    applySavedTexts();
+    renderSkills();
+    renderSemesterSubmenu();
+    renderProjectsPage();
+    initCustomPagesFeature();
+    initEditableElements();
+    initNavigation();
+    initAddSemesterButton();
+    initAddSkillButton();
+    initAddProjectModal();
+    initContactsSync();
+    initAdminControls();
+    initInteractiveGlare();
+    updateDashboardStats();
+    setEditingState(false);
 });
