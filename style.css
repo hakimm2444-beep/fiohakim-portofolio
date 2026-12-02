@@ -3,7 +3,6 @@
    ========================================= */
 :root {
     --bg-base: #060913;
-    /* HyperOS High-Saturation Translucent Glass */
     --frost-surface: rgba(18, 25, 44, 0.36);
     --frost-surface-hover: rgba(25, 35, 60, 0.5);
     --frost-panel: rgba(13, 19, 36, 0.52);
@@ -27,35 +26,39 @@
 }
 
 /* =========================================
-   NATIVE VIEW TRANSITIONS API (HYPEROS MORPH)
+   NATIVE VIEW TRANSITIONS API (HYPEROS SPATIAL MORPH)
    ========================================= */
 ::view-transition-old(root) {
-    animation: hyperosViewOut 0.24s var(--ios-fluid) both;
+    animation: hyperosViewOut 0.28s var(--ios-fluid) both;
 }
 
 ::view-transition-new(root) {
-    animation: hyperosViewIn 0.34s var(--ios-fluid) both;
+    animation: hyperosViewIn 0.42s var(--ios-fluid) both;
 }
 
 @keyframes hyperosViewOut {
     from {
         opacity: 1;
         transform: scale(1) translateY(0);
+        filter: blur(0px);
     }
     to {
         opacity: 0;
-        transform: scale(0.985) translateY(-6px);
+        transform: scale(0.97) translateY(-12px);
+        filter: blur(6px);
     }
 }
 
 @keyframes hyperosViewIn {
     from {
         opacity: 0;
-        transform: scale(1.015) translateY(10px);
+        transform: scale(1.025) translateY(16px);
+        filter: blur(6px);
     }
     to {
         opacity: 1;
         transform: scale(1) translateY(0);
+        filter: blur(0px);
     }
 }
 
@@ -85,7 +88,7 @@ body {
 }
 
 /* =========================================
-   1. AMBIENT MOVING MESH + NOISE GRAIN TEXTURE (3%)
+   1. AMBIENT MOVING MESH + MULTI-LAYER PARALLAX
    ========================================= */
 .dynamic-gradient-mesh {
     position: fixed;
@@ -123,6 +126,9 @@ body {
     z-index: -2;
     overflow: hidden;
     pointer-events: none;
+}
+
+[data-parallax-speed] {
     will-change: transform;
 }
 
@@ -175,8 +181,151 @@ body {
     100% { transform: translate3d(30px, -26px, 0) scale(1.1); }
 }
 
+/* Watermark Teks Parallax di Latar */
+.parallax-watermark {
+    position: absolute;
+    top: 4%;
+    right: 2%;
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: rgba(255, 255, 255, 0.035);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    white-space: nowrap;
+}
+
 /* =========================================
-   2. MATERIAL HYPEROS FROSTED GLASS + SPOTLIGHT + 3D GLARE
+   2. KINETIC TEXT ANIMATIONS (MASK REVEAL + SHIMMER)
+   ========================================= */
+.kinetic-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.text-mask-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 4px;
+}
+
+.page-view.active .text-anim-1 {
+    animation: kineticSlideUp 0.55s var(--ios-fluid) 0.04s both;
+}
+
+.page-view.active .text-anim-2 {
+    animation: kineticSlideUp 0.62s var(--ios-fluid) 0.12s both;
+}
+
+.page-view.active .text-anim-3 {
+    animation: kineticSlideUp 0.68s var(--ios-fluid) 0.2s both;
+}
+
+.page-view.active .text-anim-4 {
+    animation: kineticSlideUp 0.72s var(--ios-fluid) 0.28s both;
+}
+
+.page-view.active .text-anim-5 {
+    animation: kineticSlideUp 0.76s var(--ios-fluid) 0.35s both;
+}
+
+.page-view.active .text-anim-6 {
+    animation: kineticSlideUp 0.8s var(--ios-fluid) 0.42s both;
+}
+
+@keyframes kineticSlideUp {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 26px, 0) skewY(1.2deg);
+        filter: blur(4px);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) skewY(0deg);
+        filter: blur(0px);
+    }
+}
+
+.shimmer-gradient-text {
+    background: linear-gradient(
+        110deg,
+        #38bdf8 0%,
+        #a5b4fc 28%,
+        #ffffff 50%,
+        #38bdf8 72%,
+        #818cf8 100%
+    );
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: textShimmerFlow 5.5s linear infinite;
+}
+
+@keyframes textShimmerFlow {
+    0% { background-position: 0% center; }
+    100% { background-position: 220% center; }
+}
+
+/* =========================================
+   3. OVERLAPPING SECTIONS (LAPISAN BERTUMPUK HYPEROS)
+   ========================================= */
+.hero-stage-stack {
+    position: relative;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    z-index: 2;
+}
+
+/* Kartu Statistik Menumpuk di Atas Bagian Bawah Hero Card */
+.quick-stats-row.overlap-dock-row {
+    position: relative;
+    z-index: 12;
+    max-width: 780px;
+    margin: -2.6rem 0 0 2.4rem;
+    padding: 0.65rem;
+    border-radius: 26px;
+    background: rgba(11, 17, 34, 0.56);
+    backdrop-filter: blur(52px) saturate(240%);
+    -webkit-backdrop-filter: blur(52px) saturate(240%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-top: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 26px 52px rgba(0, 0, 0, 0.68),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+}
+
+/* Header Banner yang Diperpanjang ke Bawah agar Ditumpuk Konten Berikutnya */
+.overlap-base-banner {
+    padding-bottom: 3.6rem !important;
+    margin-bottom: 0 !important;
+    position: relative;
+    z-index: 1;
+}
+
+/* Konten Grid / Bar yang Naik Menumpuk Header Banner */
+.overlap-up-layer {
+    position: relative;
+    z-index: 10;
+    margin-top: -2.25rem;
+    padding: 0 0.85rem;
+}
+
+.overlap-up-bar {
+    position: relative;
+    z-index: 10;
+    margin: -2.15rem 0.85rem 1.4rem 0.85rem !important;
+    background: rgba(13, 20, 38, 0.64) !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* =========================================
+   4. MATERIAL HYPEROS FROSTED GLASS + SPOTLIGHT + 3D GLARE
    ========================================= */
 .frosted-panel {
     background: var(--frost-panel);
@@ -206,7 +355,6 @@ body {
                 box-shadow 0.4s var(--ios-fluid);
 }
 
-/* Spotlight Border: Garis Tepi Bercahaya Mengikuti Kursor */
 .spotlight-card::before {
     content: "";
     position: absolute;
@@ -246,7 +394,7 @@ body {
     border: 1px solid var(--frost-border);
     border-top: 1px solid var(--frost-specular);
     border-radius: 26px;
-    padding: 1.05rem 1.45rem;
+    padding: 1.15rem 1.55rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -270,7 +418,6 @@ body {
     border-color: var(--frost-specular);
 }
 
-/* Ripple Wave saat diklik */
 .ripple-trigger {
     position: relative;
     overflow: hidden;
@@ -292,7 +439,6 @@ body {
     }
 }
 
-/* Ikon Berputar Halus saat Hover */
 .spin-hover-icon {
     display: inline-block;
     transition: transform 0.45s var(--ios-spring);
@@ -305,21 +451,21 @@ body {
 }
 
 /* =========================================
-   3. SCROLL-TRIGGERED FADE-UP
+   5. SCROLL-TRIGGERED FADE-UP + SCALE
    ========================================= */
 .scroll-reveal {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
-    transition: opacity 0.35s var(--ios-fluid), transform 0.38s var(--ios-fluid);
+    transform: translate3d(0, 22px, 0) scale(0.975);
+    transition: opacity 0.52s var(--ios-fluid), transform 0.58s var(--ios-fluid);
 }
 
 .scroll-reveal.revealed {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
 }
 
 /* =========================================
-   4. SKELETON LOADING SHIMMER
+   6. SKELETON LOADING SHIMMER
    ========================================= */
 .skeleton-card {
     padding: 1.5rem;
@@ -418,7 +564,6 @@ body {
     transition-duration: 0.12s;
 }
 
-/* Lapisan Kilau Kaca (Glare) 2 Lapisan: Refleksi Kursor + Pantulan Sudut 3D */
 .card-glare {
     position: absolute;
     inset: 0;
@@ -801,32 +946,33 @@ body {
 .page-view {
     display: none;
     flex: 1;
+    position: relative;
 }
 
 .page-view.active {
     display: block;
-    animation: pageCrossfade 0.28s ease-out both;
+    animation: pageCrossfade 0.34s var(--ios-fluid) both;
 }
 
 @keyframes pageCrossfade {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .page-view.active .ios-stagger-1 {
-    animation: iosSubtleRise 0.34s var(--ios-fluid) 0.02s both;
+    animation: iosSubtleRise 0.44s var(--ios-fluid) 0.03s both;
 }
 .page-view.active .ios-stagger-2 {
-    animation: iosSubtleRise 0.36s var(--ios-fluid) 0.06s both;
+    animation: iosSubtleRise 0.48s var(--ios-fluid) 0.09s both;
 }
 .page-view.active .ios-stagger-3 {
-    animation: iosSubtleRise 0.38s var(--ios-fluid) 0.1s both;
+    animation: iosSubtleRise 0.52s var(--ios-fluid) 0.15s both;
 }
 
 @keyframes iosSubtleRise {
     0% {
         opacity: 0;
-        transform: translate3d(0, 8px, 0);
+        transform: translate3d(0, 14px, 0);
     }
     100% {
         opacity: 1;
@@ -861,10 +1007,11 @@ body {
 
 /* Hero Beranda Full HyperOS Frosted Glass */
 .hero {
+    position: relative;
     min-height: calc(100vh - 65px);
     display: flex;
     align-items: center;
-    padding: 2.5rem 4%;
+    padding: 2.5rem 4% 3.5rem;
 }
 
 .hero-wrapper {
@@ -872,9 +1019,9 @@ body {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
     gap: 2.5rem;
+    position: relative;
+    z-index: 2;
 }
 
 .frosted-hero-card {
@@ -887,7 +1034,7 @@ body {
     border-top: 1px solid var(--frost-specular);
     border-left: 1px solid rgba(255, 255, 255, 0.36);
     border-radius: 30px;
-    padding: 2.65rem;
+    padding: 2.65rem 2.65rem 3.8rem;
     box-shadow: var(--frost-shadow);
     overflow: hidden;
     transform-style: preserve-3d;
@@ -934,9 +1081,6 @@ body {
 }
 
 .highlight {
-    background: linear-gradient(90deg, #38bdf8, #a5b4fc);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.65));
 }
 
@@ -959,15 +1103,6 @@ body {
     display: flex;
     gap: 0.95rem;
     flex-wrap: wrap;
-    margin-bottom: 1.85rem;
-}
-
-.quick-stats-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.95rem;
-    padding-top: 1.45rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .stat-frosted-box {
@@ -1007,7 +1142,6 @@ body {
 
 .hero-profile {
     flex-shrink: 0;
-    will-change: transform;
 }
 
 .frosted-ring {
@@ -1843,7 +1977,7 @@ body.editing-active .editable {
     }
     .hero {
         min-height: auto;
-        padding: 1.8rem 4%;
+        padding: 1.8rem 4% 2.5rem;
     }
     .hero-wrapper {
         flex-direction: column-reverse;
@@ -1851,7 +1985,16 @@ body.editing-active .editable {
         gap: 1.5rem;
     }
     .frosted-hero-card {
-        padding: 1.65rem;
+        padding: 1.65rem 1.65rem 2.8rem;
+    }
+    .quick-stats-row.overlap-dock-row {
+        margin: -1.8rem 0.75rem 0 0.75rem;
+        max-width: none;
+    }
+    .overlap-up-layer,
+    .overlap-up-bar {
+        margin-left: 0.4rem !important;
+        margin-right: 0.4rem !important;
     }
     .hero h1 {
         font-size: 2.05rem;

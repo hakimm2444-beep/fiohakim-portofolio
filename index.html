@@ -9,14 +9,14 @@
 </head>
 <body id="mainBody">
 
-    <!-- 1. Ambient Moving Gradient Mesh & Orbs -->
+    <!-- 1. Ambient Moving Gradient Mesh & Multi-Layer Parallax Orbs -->
     <div class="dynamic-gradient-mesh" aria-hidden="true"></div>
     <div class="bg-readability-tint" aria-hidden="true"></div>
 
     <div class="ambient-orbs" id="parallaxOrbs" aria-hidden="true">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
+        <div class="orb orb-1" data-parallax-speed="0.22"></div>
+        <div class="orb orb-2" data-parallax-speed="-0.16"></div>
+        <div class="orb orb-3" data-parallax-speed="0.12"></div>
     </div>
 
     <!-- 2. Noise Texture Halus (3%) untuk Tekstur Kaca Es Asli -->
@@ -108,62 +108,73 @@
     <main class="main-content">
 
         <!-- =========================================================
-             HALAMAN 1: BERANDA (HYPEROS SPATIAL HERO CARD)
+             HALAMAN 1: BERANDA (PARALLAX + KINETIC TEXT + OVERLAPPING DOCK)
              ========================================================= -->
         <section id="page-home" class="page-view active">
             <div class="hero">
-                <div class="hero-wrapper">
-                    <div class="hero-content frosted-hero-card interactive-card spotlight-card ios-spring-card ios-stagger-1 sfx-hover">
-                        <div class="card-glare"></div>
-                        <div class="hero-status-pill ios-squish">
-                            <span class="pulse-dot"></span>
-                            <span class="editable" data-key="heroBadge">Portofolio Digital • TJKT</span>
-                        </div>
-                        <h1>
-                            <span class="editable" data-key="heroGreeting">Halo, Saya</span> 
-                            <span class="highlight editable" data-key="heroName">Fio Hakim</span>
-                        </h1>
-                        <h2 class="editable" data-key="heroSubtitle">Siswa Jurusan Teknik Jaringan Komputer & Telekomunikasi</h2>
-                        <p class="hero-desc editable" data-key="heroDesc">
-                            Membangun infrastruktur jaringan yang handal, mengamankan server, dan mendokumentasikan setiap proyek praktikum dari semester ke semester.
-                        </p>
-                        <div class="hero-buttons">
-                            <button type="button" class="btn primary ios-spring-btn ripple-trigger sfx-hover" id="heroExploreProjectsBtn">
-                                <i class="fas fa-folder-open spin-hover-icon"></i> <span class="editable" data-key="btnPrimary">Jelajahi Tugas Projek</span>
-                            </button>
-                            <button type="button" class="btn secondary frosted-pill ios-spring-btn ripple-trigger sfx-hover" data-goto-page="contact">
-                                <i class="fas fa-address-book spin-hover-icon"></i> <span class="editable" data-key="btnSecondary">Hubungi Saya</span>
-                            </button>
-                        </div>
+                <!-- Watermark Parallax Latar -->
+                <div class="parallax-watermark" data-parallax-speed="0.18" aria-hidden="true">HYPEROS • TJKT</div>
 
-                        <!-- Kartu Bento Statistik Interaktif -->
-                        <div class="quick-stats-row">
-                            <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" id="statTotalProjectsBox" title="Klik untuk melihat semua tugas">
-                                <div class="card-glare"></div>
-                                <span class="stat-number" id="homeTotalProjects">0</span>
-                                <span class="stat-label">Total Projek</span>
+                <div class="hero-stage-stack">
+                    <div class="hero-wrapper">
+                        <div class="hero-content frosted-hero-card interactive-card spotlight-card ios-spring-card ios-stagger-1 sfx-hover" data-parallax-speed="0.04">
+                            <div class="card-glare"></div>
+                            <div class="hero-status-pill ios-squish text-anim-1">
+                                <span class="pulse-dot"></span>
+                                <span class="editable" data-key="heroBadge">Portofolio Digital • TJKT</span>
                             </div>
-                            <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" data-goto-page="about">
-                                <div class="card-glare"></div>
-                                <span class="stat-number" id="homeTotalSemesters">3</span>
-                                <span class="stat-label">Folder Semester</span>
+
+                            <h1 class="kinetic-title">
+                                <span class="text-mask-line text-anim-2">
+                                    <span class="editable" data-key="heroGreeting">Halo, Saya</span>
+                                </span>
+                                <span class="text-mask-line text-anim-3">
+                                    <span class="highlight shimmer-gradient-text editable" data-key="heroName">Fio Hakim</span>
+                                </span>
+                            </h1>
+
+                            <h2 class="editable text-anim-4" data-key="heroSubtitle">Siswa Jurusan Teknik Jaringan Komputer & Telekomunikasi</h2>
+                            <p class="hero-desc editable text-anim-5" data-key="heroDesc">
+                                Membangun infrastruktur jaringan yang handal, mengamankan server, dan mendokumentasikan setiap proyek praktikum dari semester ke semester.
+                            </p>
+                            <div class="hero-buttons text-anim-6">
+                                <button type="button" class="btn primary ios-spring-btn ripple-trigger sfx-hover" id="heroExploreProjectsBtn">
+                                    <i class="fas fa-folder-open spin-hover-icon"></i> <span class="editable" data-key="btnPrimary">Jelajahi Tugas Projek</span>
+                                </button>
+                                <button type="button" class="btn secondary frosted-pill ios-spring-btn ripple-trigger sfx-hover" data-goto-page="contact">
+                                    <i class="fas fa-address-book spin-hover-icon"></i> <span class="editable" data-key="btnSecondary">Hubungi Saya</span>
+                                </button>
                             </div>
-                            <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" data-goto-page="contact" title="Klik untuk membuka kontak WA, YouTube & TikTok">
+                        </div>
+                        
+                        <!-- Foto Profil Spatial Floating Card dengan Parallax Berlawanan -->
+                        <div class="hero-profile ios-stagger-2" id="heroProfileParallax" data-parallax-speed="-0.08">
+                            <div class="profile-frame frosted-ring interactive-card spotlight-card ios-spring-card sfx-hover">
                                 <div class="card-glare"></div>
-                                <span class="stat-number"><i class="fas fa-paper-plane spin-hover-icon" style="font-size: 1.25rem;"></i></span>
-                                <span class="stat-label">Hubungi Saya</span>
+                                <img id="profileImage" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=600&q=80" alt="Foto Profil">
+                                <label for="uploadProfile" class="edit-only-box profile-change-badge ios-squish" title="Ganti Foto Profil">
+                                    <i class="fas fa-camera"></i>
+                                </label>
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- Foto Profil Spatial Floating Card -->
-                    <div class="hero-profile ios-stagger-2" id="heroProfileParallax">
-                        <div class="profile-frame frosted-ring interactive-card spotlight-card ios-spring-card sfx-hover">
+
+                    <!-- OVERLAPPING SECTION: Kartu Bento Statistik Menumpuk di Bagian Bawah Hero -->
+                    <div class="quick-stats-row overlap-dock-row ios-stagger-3" data-parallax-speed="-0.04">
+                        <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" id="statTotalProjectsBox" title="Klik untuk melihat semua tugas">
                             <div class="card-glare"></div>
-                            <img id="profileImage" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=600&q=80" alt="Foto Profil">
-                            <label for="uploadProfile" class="edit-only-box profile-change-badge ios-squish" title="Ganti Foto Profil">
-                                <i class="fas fa-camera"></i>
-                            </label>
+                            <span class="stat-number" id="homeTotalProjects">0</span>
+                            <span class="stat-label">Total Projek</span>
+                        </div>
+                        <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" data-goto-page="about">
+                            <div class="card-glare"></div>
+                            <span class="stat-number" id="homeTotalSemesters">3</span>
+                            <span class="stat-label">Folder Semester</span>
+                        </div>
+                        <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" data-goto-page="contact" title="Klik untuk membuka kontak WA, YouTube & TikTok">
+                            <div class="card-glare"></div>
+                            <span class="stat-number"><i class="fas fa-paper-plane spin-hover-icon" style="font-size: 1.25rem;"></i></span>
+                            <span class="stat-label">Hubungi Saya</span>
                         </div>
                     </div>
                 </div>
@@ -171,24 +182,25 @@
         </section>
 
         <!-- =========================================================
-             HALAMAN 2: TENTANG SAYA & BENTO GRID KEAHLIAN
+             HALAMAN 2: TENTANG SAYA & BENTO GRID (OVERLAPPING HEADER + BENTO)
              ========================================================= -->
         <section id="page-about" class="page-view">
             <div class="page-container">
-                <div class="page-header-banner frosted-bar ios-stagger-1">
+                <!-- Header Section dengan Ruang Bawah untuk Ditumpuk Kartu -->
+                <div class="page-header-banner frosted-bar overlap-base-banner ios-stagger-1" data-parallax-speed="0.05">
                     <div>
-                        <span class="breadcrumb-text">Portofolio / <strong>Tentang & Keahlian</strong></span>
-                        <h2 class="page-heading editable" data-key="aboutSectionTitle">Tentang Saya & <span>Keahlian</span></h2>
+                        <span class="breadcrumb-text text-anim-1">Portofolio / <strong>Tentang & Keahlian</strong></span>
+                        <h2 class="page-heading kinetic-heading text-anim-2 editable" data-key="aboutSectionTitle">Tentang Saya & <span class="shimmer-gradient-text">Keahlian</span></h2>
                     </div>
                     <button class="edit-only-box btn-add-item ios-spring-btn ripple-trigger" id="addSkillColBtn">
                         <i class="fas fa-plus"></i> Tambah Keahlian
                     </button>
                 </div>
 
-                <!-- Susunan Bento Grid Asimetris -->
-                <div class="bento-about-grid ios-stagger-2" id="skillsGrid">
+                <!-- Susunan Bento Grid Asimetris yang Menumpuk ke Atas (Overlapping Layer) -->
+                <div class="bento-about-grid overlap-up-layer ios-stagger-2" id="skillsGrid">
                     <!-- Kotak Bento Utama (Span 2 Kolom): Profil Singkat -->
-                    <div class="about-card bento-span-2 frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover">
+                    <div class="about-card bento-span-2 frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover" data-parallax-speed="-0.02">
                         <div class="card-glare"></div>
                         <div class="about-flex-inner">
                             <div class="icon-badge center-badge icon-picker-trigger ios-squish" title="Klik untuk ganti ikon">
@@ -252,22 +264,22 @@
         </section>
 
         <!-- =========================================================
-             HALAMAN 3: TUGAS PROJEK PER SEMESTER (DENGAN SKELETON)
+             HALAMAN 3: TUGAS PROJEK PER SEMESTER (OVERLAPPING STATUS BAR)
              ========================================================= -->
         <section id="page-projects" class="page-view">
             <div class="page-container">
-                <div class="page-header-banner frosted-bar ios-stagger-1">
+                <div class="page-header-banner frosted-bar overlap-base-banner ios-stagger-1" data-parallax-speed="0.05">
                     <div>
-                        <span class="breadcrumb-text">Tugas Projek / <strong id="projectBreadcrumbSemester">Semester 1</strong></span>
-                        <h2 class="page-heading" id="projectPageMainTitle">Tugas Projek — <span>Semester 1</span></h2>
+                        <span class="breadcrumb-text text-anim-1">Tugas Projek / <strong id="projectBreadcrumbSemester">Semester 1</strong></span>
+                        <h2 class="page-heading kinetic-heading text-anim-2" id="projectPageMainTitle">Tugas Projek — <span class="shimmer-gradient-text">Semester 1</span></h2>
                     </div>
                     <button class="edit-only-box btn-add-item ios-spring-btn ripple-trigger" id="openAddProjectModalBtn">
                         <i class="fas fa-plus-square"></i> Tambah Konten / Project
                     </button>
                 </div>
 
-                <!-- Bilah Status & Filter Tag/Guru -->
-                <div class="showcase-status-bar frosted-bar ios-stagger-2">
+                <!-- Bilah Status Menumpuk (Overlapping) pada Banner Judul -->
+                <div class="showcase-status-bar frosted-bar overlap-up-bar ios-stagger-2">
                     <span id="activeFilterLabel">Menampilkan: <strong>Semua Mata Pelajaran</strong></span>
                     <span class="item-count-badge" id="totalProjectCountBadge">0 item</span>
                 </div>
@@ -305,19 +317,19 @@
         </section>
 
         <!-- =========================================================
-             HALAMAN 4: KONTAK (3 KOLOM: WHATSAPP, YOUTUBE, TIKTOK)
+             HALAMAN 4: KONTAK (OVERLAPPING HEADER + 3 KOLOM)
              ========================================================= -->
         <section id="page-contact" class="page-view">
             <div class="page-container">
-                <div class="page-header-banner frosted-bar ios-stagger-1">
+                <div class="page-header-banner frosted-bar overlap-base-banner ios-stagger-1" data-parallax-speed="0.05">
                     <div>
-                        <span class="breadcrumb-text">Portofolio / <strong>Kontak</strong></span>
-                        <h2 class="page-heading editable" data-key="contactSectionTitle">Hubungi <span>Saya</span></h2>
+                        <span class="breadcrumb-text text-anim-1">Portofolio / <strong>Kontak</strong></span>
+                        <h2 class="page-heading kinetic-heading text-anim-2 editable" data-key="contactSectionTitle">Hubungi <span class="shimmer-gradient-text">Saya</span></h2>
                     </div>
                 </div>
 
-                <!-- 3 Kolom Kontak: WhatsApp, YouTube, TikTok -->
-                <div class="contact-cards-grid ios-stagger-2">
+                <!-- 3 Kolom Kontak Menumpuk ke Atas (Overlapping Layer) -->
+                <div class="contact-cards-grid overlap-up-layer ios-stagger-2">
                     <!-- Kolom 1: WhatsApp -->
                     <div class="contact-channel-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover wa-card">
                         <div class="card-glare"></div>

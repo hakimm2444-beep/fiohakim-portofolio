@@ -217,7 +217,7 @@ document.addEventListener('pointerenter', (e) => {
 }, true);
 
 // =========================================
-// 2. RIPPLE CLICK, SCROLL-REVEAL, PARALLAX & SKELETON
+// 2. RIPPLE CLICK, SCROLL-REVEAL, MULTI-LAYER PARALLAX & SKELETON
 // =========================================
 document.addEventListener('click', (e) => {
     const interactiveEl = e.target.closest('.ripple-trigger, .btn, .nav-item, .submenu-link, .filter-btn, .ios-squish');
@@ -245,7 +245,7 @@ const scrollRevealObserver = new IntersectionObserver((entries) => {
         if (entry.isIntersecting) {
             setTimeout(() => {
                 entry.target.classList.add('revealed');
-            }, idx * 45);
+            }, idx * 55);
             scrollRevealObserver.unobserve(entry.target);
         }
     });
@@ -259,21 +259,31 @@ function observeScrollRevealElements() {
     });
 }
 
+// Multi-Layer Parallax Scroll Engine (Kecepatan Berbeda per Lapisan)
 let parallaxTicking = false;
+function updateMultiLayerParallax() {
+    const scrollY = window.scrollY;
+    const isDesktop = window.innerWidth > 900;
+
+    document.querySelectorAll('[data-parallax-speed]').forEach(el => {
+        if (el.matches(':hover') || isEditingMode) return;
+        const speed = parseFloat(el.getAttribute('data-parallax-speed')) || 0;
+        if (!isDesktop && !el.classList.contains('orb')) return;
+
+        const rect = el.getBoundingClientRect();
+        const elementCenter = rect.top + scrollY + rect.height / 2;
+        const viewportCenter = scrollY + window.innerHeight / 2;
+        const offset = (viewportCenter - elementCenter) * speed;
+
+        el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+    });
+}
+
 window.addEventListener('scroll', () => {
     if (parallaxTicking) return;
     parallaxTicking = true;
     requestAnimationFrame(() => {
-        const scrollY = window.scrollY;
-        const orbs = document.getElementById('parallaxOrbs');
-        const profileBox = document.getElementById('heroProfileParallax');
-
-        if (orbs) {
-            orbs.style.transform = `translate3d(0, ${(scrollY * 0.14).toFixed(1)}px, 0)`;
-        }
-        if (profileBox && window.innerWidth > 900) {
-            profileBox.style.transform = `translate3d(0, ${(scrollY * -0.06).toFixed(1)}px, 0)`;
-        }
+        updateMultiLayerParallax();
         parallaxTicking = false;
     });
 }, { passive: true });
@@ -343,7 +353,7 @@ function performPageUpdate(pageName, semesterId = null) {
         if (activeSub) {
             activeSemesterId = activeSub.id;
             document.getElementById('projectBreadcrumbSemester').textContent = activeSub.label;
-            document.getElementById('projectPageMainTitle').innerHTML = `Tugas Projek — <span>${activeSub.label}</span>`;
+            document.getElementById('projectPageMainTitle').innerHTML = `Tugas Projek — <span class="shimmer-gradient-text">${activeSub.label}</span>`;
             document.getElementById('mobilePageTitle').textContent = activeSub.label;
 
             const subLink = document.querySelector(`.submenu-link[data-sem-id="${activeSub.id}"]`);
@@ -365,6 +375,7 @@ function performPageUpdate(pageName, semesterId = null) {
         }
     }
 
+    updateMultiLayerParallax();
     observeScrollRevealElements();
     closeMobileSidebar();
 }
@@ -760,6 +771,7 @@ function initMicrointeractions() {
         card.addEventListener('mouseleave', () => {
             if (card.classList.contains('ios-spring-card')) {
                 card.style.transform = '';
+                updateMultiLayerParallax();
             }
         });
     });
@@ -871,6 +883,7 @@ function renderDynamicElements() {
     applyEditModeState();
     initMicrointeractions();
     observeScrollRevealElements();
+    updateMultiLayerParallax();
 }
 
 function renderProjectsForActiveSemester() {
@@ -1401,5 +1414,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initIconPicker();
     initMicrointeractions();
     observeScrollRevealElements();
+    updateMultiLayerParallax();
     loadCloudContent();
 });
