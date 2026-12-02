@@ -181,16 +181,14 @@ body {
     100% { transform: translate3d(30px, -26px, 0) scale(1.1); }
 }
 
-/* PERBAIKAN 1: Watermark Latar Dibuat Sangat Halus & Diposisikan di Pojok Atas */
 .parallax-watermark {
     position: absolute;
-    top: 1.2rem;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: clamp(2.8rem, 6.5vw, 6rem);
+    top: 0.5rem;
+    left: 2.5rem;
+    font-size: clamp(2.5rem, 5.5vw, 5rem);
     font-weight: 900;
-    letter-spacing: 12px;
-    color: rgba(255, 255, 255, 0.022);
+    letter-spacing: 10px;
+    color: rgba(255, 255, 255, 0.02);
     pointer-events: none;
     user-select: none;
     z-index: 0;
@@ -198,7 +196,7 @@ body {
 }
 
 /* =========================================
-   2. KINETIC TEXT ANIMATIONS (MASK REVEAL + BRIGHT SHIMMER)
+   2. KINETIC TEXT ANIMATIONS (MASK REVEAL + SHIMMER)
    ========================================= */
 .kinetic-title {
     display: flex;
@@ -249,7 +247,6 @@ body {
     }
 }
 
-/* PERBAIKAN 3: Gradasi Teks Lebih Cerah & Kontras Tinggi di Atas Kaca */
 .shimmer-gradient-text {
     background: linear-gradient(
         110deg,
@@ -271,28 +268,89 @@ body {
 }
 
 /* =========================================
-   3. OVERLAPPING SECTIONS (SEJAJAR & PROPORSIONAL)
+   3. OVERLAPPING SECTIONS & HERO LAYOUT (SESUAI PANDUAN GAMBAR)
    ========================================= */
+.hero {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    padding: 2.2rem 4% 3rem;
+}
+
 .hero-stage-stack {
     position: relative;
     width: 100%;
-    max-width: 1120px;
+    max-width: 1100px;
     margin: 0 auto;
     z-index: 2;
     display: flex;
     flex-direction: column;
 }
 
-/* PERBAIKAN 2: Dock Statistik Sejajar Lebar Penuh dengan Panggung Hero & Menumpuk Rapi */
+.hero-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+.frosted-hero-card {
+    position: relative;
+    flex: 1;
+    max-width: calc(100% - 140px);
+    background: var(--frost-surface);
+    backdrop-filter: var(--hyperos-blur);
+    -webkit-backdrop-filter: var(--hyperos-blur);
+    border: 1px solid var(--frost-border);
+    border-top: 1px solid var(--frost-specular);
+    border-left: 1px solid rgba(255, 255, 255, 0.36);
+    border-radius: 30px;
+    padding: 2.5rem 7.5rem 4.2rem 2.5rem;
+    box-shadow: var(--frost-shadow);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    z-index: 2;
+}
+
+.hero-profile {
+    position: relative;
+    flex-shrink: 0;
+    margin-left: -105px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.frosted-ring {
+    position: relative;
+    width: 248px;
+    height: 248px;
+    border-radius: 50%;
+    padding: 12px;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: var(--hyperos-blur);
+    -webkit-backdrop-filter: var(--hyperos-blur);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.65),
+                0 0 38px rgba(56, 189, 248, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    overflow: hidden;
+}
+
 .quick-stats-row.overlap-dock-row {
     position: relative;
     z-index: 12;
-    width: calc(100% - 3.6rem);
-    max-width: 1040px;
-    margin: -2.4rem auto 0 auto;
+    width: calc(100% - 110px);
+    max-width: 960px;
+    margin: -2.4rem 0 0 2.2rem;
     padding: 0.75rem;
     border-radius: 26px;
-    background: rgba(11, 17, 34, 0.72);
+    background: rgba(11, 17, 34, 0.76);
     backdrop-filter: blur(52px) saturate(240%);
     -webkit-backdrop-filter: blur(52px) saturate(240%);
     border: 1px solid rgba(255, 255, 255, 0.25);
@@ -1009,42 +1067,8 @@ body {
 }
 
 /* =========================================
-   PERBAIKAN 4: HERO BERANDA SEIMBANG & RAPI
+   TIPOGRAFI & ELEMEN HERO BERANDA
    ========================================= */
-.hero {
-    position: relative;
-    min-height: calc(100vh - 64px);
-    display: flex;
-    align-items: center;
-    padding: 2.2rem 4% 3rem;
-}
-
-.hero-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 2.2rem;
-    position: relative;
-    z-index: 2;
-}
-
-.frosted-hero-card {
-    position: relative;
-    flex: 1;
-    background: var(--frost-surface);
-    backdrop-filter: var(--hyperos-blur);
-    -webkit-backdrop-filter: var(--hyperos-blur);
-    border: 1px solid var(--frost-border);
-    border-top: 1px solid var(--frost-specular);
-    border-left: 1px solid rgba(255, 255, 255, 0.36);
-    border-radius: 30px;
-    padding: 2.5rem 2.5rem 3.8rem;
-    box-shadow: var(--frost-shadow);
-    overflow: hidden;
-    transform-style: preserve-3d;
-}
-
 .hero-status-pill {
     display: inline-flex;
     align-items: center;
@@ -1143,30 +1167,6 @@ body {
     font-weight: 600;
     color: #f1f5f9;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
-}
-
-.hero-profile {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.frosted-ring {
-    position: relative;
-    width: 242px;
-    height: 242px;
-    border-radius: 50%;
-    padding: 12px;
-    background: var(--frost-surface);
-    backdrop-filter: var(--hyperos-blur);
-    -webkit-backdrop-filter: var(--hyperos-blur);
-    border: 1px solid var(--frost-specular);
-    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.56),
-                0 0 38px rgba(56, 189, 248, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    cursor: pointer;
-    overflow: hidden;
 }
 
 .profile-frame img {
@@ -1993,7 +1993,12 @@ body.editing-active .editable {
         gap: 1.5rem;
     }
     .frosted-hero-card {
+        max-width: 100%;
         padding: 1.65rem 1.65rem 2.8rem;
+    }
+    .hero-profile {
+        margin-left: 0;
+        margin-bottom: -1.5rem;
     }
     .quick-stats-row.overlap-dock-row {
         width: calc(100% - 1.5rem);
