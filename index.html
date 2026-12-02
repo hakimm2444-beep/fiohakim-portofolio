@@ -3,177 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portofolio TJKT | Fio Hakim</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Portofolio TJKT — Hkmmz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
-<body id="mainBody">
-
-    <!-- 1. Ambient Moving Gradient Mesh & Multi-Layer Parallax Orbs -->
-    <div class="dynamic-gradient-mesh" aria-hidden="true"></div>
-    <div class="bg-readability-tint" aria-hidden="true"></div>
-
-    <div class="ambient-orbs" id="parallaxOrbs" aria-hidden="true">
-        <div class="orb orb-1" data-parallax-speed="0.22"></div>
-        <div class="orb orb-2" data-parallax-speed="-0.16"></div>
-        <div class="orb orb-3" data-parallax-speed="0.12"></div>
+<body>
+    <!-- Ambient Background Layers -->
+    <div class="dynamic-gradient-mesh"></div>
+    <div class="bg-readability-tint"></div>
+    <div class="ambient-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
     </div>
+    <div class="glass-noise-overlay"></div>
 
-    <!-- 2. Noise Texture Halus (3%) untuk Tekstur Kaca Es Asli -->
-    <div class="glass-noise-overlay" aria-hidden="true"></div>
+    <!-- Mobile Topbar -->
+    <header class="mobile-topbar frosted-panel">
+        <button type="button" class="mobile-sidebar-toggle" aria-label="Buka Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="mobile-topbar-title">Hkmmz • TJKT</span>
+        <div style="width: 38px;"></div>
+    </header>
 
-    <!-- Overlay Gelap saat Sidebar Terbuka di HP -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="sidebar-backdrop"></div>
 
-    <!-- 3. Floating Sticky Glass Sidebar ala HyperOS Control Center -->
-    <aside class="sidebar frosted-panel floating-sidebar" id="sidebar">
+    <!-- Floating Sidebar -->
+    <aside class="sidebar floating-sidebar frosted-panel">
         <div class="sidebar-header">
-            <div class="logo-wrap ios-squish sfx-hover">
+            <div class="logo-wrap" data-goto="home">
                 <span class="logo-dot"></span>
-                <div class="logo editable" data-key="logo">TJKT<span>.net</span></div>
+                <div class="logo editable" data-key="brandName">Hkmmz</div>
             </div>
             <div class="sidebar-header-actions">
-                <button type="button" id="toggleSoundBtn" class="sound-toggle-btn ios-squish sfx-hover" title="Efek Suara UI: Aktif" aria-label="Toggle Efek Suara">
-                    <i class="fas fa-volume-up"></i>
+                <button type="button" class="sound-toggle-btn" title="Suara Klik">
+                    <i class="fa-solid fa-volume-high"></i>
                 </button>
-                <button id="closeSidebarBtn" class="close-sidebar-btn ios-squish" aria-label="Tutup Menu"><i class="fas fa-times"></i></button>
+                <button type="button" class="close-sidebar-btn" aria-label="Tutup Menu">&times;</button>
             </div>
         </div>
-        
-        <ul class="sidebar-links" id="sidebarLinks">
-            <!-- Halaman 1: Beranda -->
+
+        <ul class="sidebar-links">
             <li>
-                <a href="#page-home" class="nav-item ios-squish ripple-trigger sfx-hover active" data-page="home">
-                    <span class="nav-icon-wrap"><i class="fas fa-home editable-icon spin-hover-icon" data-icon-key="navHomeIcon"></i></span>
+                <a href="#home" class="nav-item active ios-squish" data-page="home">
+                    <span class="nav-icon-wrap"><i class="fa-solid fa-house"></i></span>
                     <span class="editable" data-key="navHome">Beranda</span>
                 </a>
             </li>
-
-            <!-- Halaman 2: Tentang & Keahlian -->
             <li>
-                <a href="#page-about" class="nav-item ios-squish ripple-trigger sfx-hover" data-page="about">
-                    <span class="nav-icon-wrap"><i class="fas fa-user-astronaut editable-icon spin-hover-icon" data-icon-key="navAboutIcon"></i></span>
+                <a href="#about" class="nav-item ios-squish" data-page="about">
+                    <span class="nav-icon-wrap"><i class="fa-solid fa-user-gear"></i></span>
                     <span class="editable" data-key="navAbout">Tentang & Keahlian</span>
                 </a>
             </li>
-
-            <!-- Menu Accordion: Tugas Projek > Semester 1, 2, dst -->
-            <li class="sidebar-accordion-group open" id="projectAccordionGroup">
+            <li class="sidebar-accordion-group open">
                 <div class="accordion-header-row">
-                    <button type="button" class="accordion-toggle-btn ios-squish ripple-trigger sfx-hover" id="toggleProjectMenuBtn">
+                    <button type="button" class="accordion-toggle-btn">
                         <span class="accordion-left">
-                            <span class="nav-icon-wrap folder-accent"><i class="fas fa-folder-open editable-icon spin-hover-icon" data-icon-key="navProjectsIcon"></i></span>
+                            <span class="nav-icon-wrap folder-accent"><i class="fa-solid fa-folder-open"></i></span>
                             <span class="editable" data-key="navProjects">Tugas Projek</span>
                         </span>
-                        <i class="fas fa-chevron-right accordion-arrow"></i>
+                        <i class="fa-solid fa-chevron-right accordion-arrow"></i>
                     </button>
-                    <button type="button" class="edit-only-box btn-mini-add ios-squish" id="addSubmenuBtn" title="Tambah Semester / Sub-Menu">
-                        <i class="fas fa-plus"></i>
+                    <button type="button" id="addSemesterBtn" class="btn-mini-add edit-only-box" title="Tambah Folder Semester">
+                        <i class="fa-solid fa-plus"></i>
                     </button>
                 </div>
-
-                <!-- Sub-Menu Semester -->
-                <ul class="sidebar-submenu" id="projectSubmenuList"></ul>
+                <ul class="sidebar-submenu"></ul>
             </li>
-
-            <!-- Halaman Kontak -->
             <li>
-                <a href="#page-contact" class="nav-item ios-squish ripple-trigger sfx-hover" data-page="contact">
-                    <span class="nav-icon-wrap"><i class="fas fa-envelope editable-icon spin-hover-icon" data-icon-key="navContactIcon"></i></span>
+                <a href="#contact" class="nav-item ios-squish" data-page="contact">
+                    <span class="nav-icon-wrap"><i class="fa-solid fa-envelope"></i></span>
                     <span class="editable" data-key="navContact">Kontak</span>
                 </a>
             </li>
         </ul>
 
-        <!-- Tombol Tambah Halaman Menu Utama (Mode Edit) -->
-        <div class="edit-only-box sidebar-add-box">
-            <button id="openAddSidebarModal" class="btn-add-item ios-squish ripple-trigger" style="width: 100%; justify-content: center;">
-                <i class="fas fa-plus-circle"></i> Tambah Halaman Menu
+        <div class="sidebar-add-box edit-only-box">
+            <button type="button" id="addCustomPageBtn" class="btn-add-item" style="width: 100%; justify-content: center;">
+                <i class="fa-solid fa-circle-plus"></i> Tambah Halaman Menu
             </button>
         </div>
     </aside>
 
-    <!-- Header Mobile Frosted Glass untuk HP -->
-    <header class="mobile-topbar frosted-panel">
-        <button id="openSidebarBtn" class="mobile-sidebar-toggle ios-squish ripple-trigger" aria-label="Buka Menu">
-            <i class="fas fa-bars"></i>
-        </button>
-        <div class="mobile-topbar-title" id="mobilePageTitle">Beranda</div>
-        <button type="button" id="mobileSoundBtn" class="sound-toggle-btn ios-squish" aria-label="Toggle Efek Suara">
-            <i class="fas fa-volume-up"></i>
-        </button>
-    </header>
-
-    <!-- Konten Utama Multi-Halaman -->
+    <!-- Main Content -->
     <main class="main-content">
-
-        <!-- =========================================================
-             HALAMAN 1: BERANDA (PARALLAX + KINETIC TEXT + OVERLAPPING DOCK)
-             ========================================================= -->
-        <section id="page-home" class="page-view active">
+        <!-- HALAMAN BERANDA -->
+        <section id="home" class="page-view active">
             <div class="hero">
-                <!-- Watermark Parallax Latar -->
-                <div class="parallax-watermark" data-parallax-speed="0.18" aria-hidden="true">HYPEROS • TJKT</div>
-
+                <div class="parallax-watermark">TJKT • NETWORK</div>
                 <div class="hero-stage-stack">
                     <div class="hero-wrapper">
-                        <div class="hero-content frosted-hero-card interactive-card spotlight-card ios-spring-card ios-stagger-1 sfx-hover" data-parallax-speed="0.04">
+                        <div class="frosted-hero-card spotlight-card interactive-card">
                             <div class="card-glare"></div>
-                            <div class="hero-status-pill ios-squish text-anim-1">
+                            <div class="hero-status-pill text-anim-1">
                                 <span class="pulse-dot"></span>
-                                <span class="editable" data-key="heroBadge">Portofolio Digital • TJKT</span>
+                                <span class="editable" data-key="heroPill">Portofolio Digital • TJKT</span>
                             </div>
-
                             <h1 class="kinetic-title">
                                 <span class="text-mask-line text-anim-2">
-                                    <span class="editable" data-key="heroGreeting">Halo, Saya</span>
-                                </span>
-                                <span class="text-mask-line text-anim-3">
-                                    <span class="highlight shimmer-gradient-text editable" data-key="heroName">Fio Hakim</span>
+                                    <span class="highlight shimmer-gradient-text editable" data-key="heroName">Fioreyhan Radhita Rahman Hakim</span>
                                 </span>
                             </h1>
+                            <h2 class="text-anim-3 editable" data-key="heroRole">Siswa Jurusan Teknik Jaringan Komputer & Telekomunikasi</h2>
+                            <p class="hero-desc text-anim-4 editable" data-key="heroDesc"></p>
 
-                            <h2 class="editable text-anim-4" data-key="heroSubtitle">Siswa Jurusan Teknik Jaringan Komputer & Telekomunikasi</h2>
-                            <p class="hero-desc editable text-anim-5" data-key="heroDesc">
-                                Membangun infrastruktur jaringan yang handal, mengamankan server, dan mendokumentasikan setiap proyek praktikum dari semester ke semester.
-                            </p>
-                            <div class="hero-buttons text-anim-6">
-                                <button type="button" class="btn primary ios-spring-btn ripple-trigger sfx-hover" id="heroExploreProjectsBtn">
-                                    <i class="fas fa-folder-open spin-hover-icon"></i> <span class="editable" data-key="btnPrimary">Jelajahi Tugas Projek</span>
-                                </button>
-                                <button type="button" class="btn secondary frosted-pill ios-spring-btn ripple-trigger sfx-hover" data-goto-page="contact">
-                                    <i class="fas fa-address-book spin-hover-icon"></i> <span class="editable" data-key="btnSecondary">Hubungi Saya</span>
-                                </button>
+                            <div class="hero-buttons text-anim-5">
+                                <a href="#projects" class="btn primary ios-spring-btn" data-goto="projects">
+                                    <i class="fa-solid fa-folder-tree spin-hover-icon"></i>
+                                    <span class="editable" data-key="btnExplore">Jelajahi Tugas Projek</span>
+                                </a>
+                                <a href="#contact" class="btn secondary frosted-pill ios-spring-btn" data-goto="contact">
+                                    <i class="fa-solid fa-address-card"></i>
+                                    <span class="editable" data-key="btnContactHero">Hubungi Saya</span>
+                                </a>
                             </div>
                         </div>
-                        
-                        <!-- Foto Profil Spatial Floating Card dengan Parallax Berlawanan -->
-                        <div class="hero-profile ios-stagger-2" id="heroProfileParallax" data-parallax-speed="-0.08">
-                            <div class="profile-frame frosted-ring interactive-card spotlight-card ios-spring-card sfx-hover">
-                                <div class="card-glare"></div>
-                                <img id="profileImage" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=600&q=80" alt="Foto Profil">
-                                <label for="uploadProfile" class="edit-only-box profile-change-badge ios-squish" title="Ganti Foto Profil">
-                                    <i class="fas fa-camera"></i>
-                                </label>
+
+                        <!-- Foto Profil Terproteksi Anti-Download -->
+                        <div class="hero-profile">
+                            <div class="frosted-ring profile-frame" oncontextmenu="return false;" ondragstart="return false;">
+                                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=600&q=80" alt="Foto Profil" draggable="false">
+                                <div class="profile-shield-overlay" aria-hidden="true"></div>
                             </div>
+                            <button type="button" class="profile-change-badge edit-only-box" title="Ganti Foto Profil">
+                                <i class="fa-solid fa-camera"></i>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- OVERLAPPING SECTION: Kartu Bento Statistik Menumpuk di Bagian Bawah Hero -->
-                    <div class="quick-stats-row overlap-dock-row ios-stagger-3" data-parallax-speed="-0.04">
-                        <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" id="statTotalProjectsBox" title="Klik untuk melihat semua tugas">
+                    <!-- Quick Stats Row -->
+                    <div class="quick-stats-row">
+                        <div class="stat-frosted-box spotlight-card interactive-card ios-spring-card" data-goto="projects">
                             <div class="card-glare"></div>
-                            <span class="stat-number" id="homeTotalProjects">0</span>
+                            <span class="stat-number" id="statTotalProjects">1</span>
                             <span class="stat-label">Total Projek</span>
                         </div>
-                        <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" data-goto-page="about">
+                        <div class="stat-frosted-box spotlight-card interactive-card ios-spring-card" data-goto="projects">
                             <div class="card-glare"></div>
-                            <span class="stat-number" id="homeTotalSemesters">3</span>
+                            <span class="stat-number" id="statTotalSemesters">3</span>
                             <span class="stat-label">Folder Semester</span>
                         </div>
-                        <div class="stat-frosted-box interactive-card spotlight-card ios-spring-card ripple-trigger sfx-hover" data-goto-page="contact" title="Klik untuk membuka kontak WA, YouTube & TikTok">
+                        <div class="stat-frosted-box spotlight-card interactive-card ios-spring-card" data-goto="contact">
                             <div class="card-glare"></div>
-                            <span class="stat-number"><i class="fas fa-paper-plane spin-hover-icon" style="font-size: 1.25rem;"></i></span>
+                            <span class="stat-number"><i class="fa-solid fa-paper-plane"></i></span>
                             <span class="stat-label">Hubungi Saya</span>
                         </div>
                     </div>
@@ -181,386 +155,150 @@
             </div>
         </section>
 
-        <!-- =========================================================
-             HALAMAN 2: TENTANG SAYA & BENTO GRID (OVERLAPPING HEADER + BENTO)
-             ========================================================= -->
-        <section id="page-about" class="page-view">
+        <!-- HALAMAN TENTANG & KEAHLIAN -->
+        <section id="about" class="page-view">
             <div class="page-container">
-                <!-- Header Section dengan Ruang Bawah untuk Ditumpuk Kartu -->
-                <div class="page-header-banner frosted-bar overlap-base-banner ios-stagger-1" data-parallax-speed="0.05">
+                <div class="frosted-bar">
                     <div>
-                        <span class="breadcrumb-text text-anim-1">Portofolio / <strong>Tentang & Keahlian</strong></span>
-                        <h2 class="page-heading kinetic-heading text-anim-2 editable" data-key="aboutSectionTitle">Tentang Saya & <span class="shimmer-gradient-text">Keahlian</span></h2>
+                        <span class="breadcrumb-text">Portofolio / <strong>Tentang & Keahlian</strong></span>
+                        <h2 class="page-heading editable" data-key="aboutTitle">Tentang Saya & <span>Keahlian</span></h2>
                     </div>
-                    <button class="edit-only-box btn-add-item ios-spring-btn ripple-trigger" id="addSkillColBtn">
-                        <i class="fas fa-plus"></i> Tambah Keahlian
+                    <button type="button" id="addSkillBtn" class="btn-add-item edit-only-box">
+                        <i class="fa-solid fa-plus"></i> Tambah Keahlian
                     </button>
                 </div>
 
-                <!-- Susunan Bento Grid Asimetris yang Menumpuk ke Atas (Overlapping Layer) -->
-                <div class="bento-about-grid overlap-up-layer ios-stagger-2" id="skillsGrid">
-                    <!-- Kotak Bento Utama (Span 2 Kolom): Profil Singkat -->
-                    <div class="about-card bento-span-2 frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover" data-parallax-speed="-0.02">
+                <div class="bento-about-grid">
+                    <article class="about-card bento-span-2 frosted-card spotlight-card interactive-card">
                         <div class="card-glare"></div>
                         <div class="about-flex-inner">
-                            <div class="icon-badge center-badge icon-picker-trigger ios-squish" title="Klik untuk ganti ikon">
-                                <i class="fas fa-network-wired editable-icon spin-hover-icon" data-icon-key="aboutIcon"></i>
+                            <div class="icon-badge center-badge">
+                                <i class="fa-solid fa-sitemap"></i>
                             </div>
                             <div class="about-text-body">
-                                <span class="bento-kicker">PROFIL TEKNISI</span>
-                                <h3 class="editable" data-key="aboutTitle">Profil Singkat</h3>
-                                <p class="editable" data-key="aboutDesc">
-                                    Saya adalah pelajar SMK jurusan <strong>Teknik Jaringan Komputer dan Telekomunikasi (TJKT)</strong> yang memiliki antusiasme tinggi di bidang administrasi jaringan, Linux Server, Fiber Optik, dan keamanan siber dasar. Terbiasa melakukan konfigurasi perangkat keras jaringan serta troubleshooting konektivitas.
-                                </p>
+                                <span class="bento-kicker editable" data-key="aboutKicker">PROFIL TEKNISI</span>
+                                <h3 class="editable" data-key="aboutProfileTitle">Profil Singkat</h3>
+                                <p class="editable" data-key="aboutProfileDesc">Saya adalah pelajar SMK jurusan Teknik Jaringan Komputer dan Telekomunikasi (TJKT) yang memiliki antusiasme tinggi di bidang administrasi jaringan, Linux Server, Fiber Optik, dan keamanan siber dasar. Terbiasa melakukan konfigurasi perangkat keras jaringan serta troubleshooting konektivitas.</p>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Kotak Bento Keahlian 1 -->
-                    <div class="skill-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover" data-static-card="skill1">
-                        <div class="card-glare"></div>
-                        <button class="edit-only-box delete-card-btn ios-squish" data-static-key="skill1" title="Hapus Kartu"><i class="fas fa-trash"></i></button>
-                        <div class="icon-badge icon-picker-trigger" title="Klik untuk ganti ikon">
-                            <i class="fas fa-route editable-icon spin-hover-icon" data-icon-key="skill1Icon"></i>
-                        </div>
-                        <h3 class="editable" data-key="skill1Title">Routing & Switching</h3>
-                        <p class="editable" data-key="skill1Desc">Konfigurasi MikroTik (MTCNA), Cisco Packet Tracer, VLAN, OSPF, dan Manajemen Bandwidth.</p>
-                    </div>
-
-                    <!-- Kotak Bento Keahlian 2 -->
-                    <div class="skill-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover" data-static-card="skill2">
-                        <div class="card-glare"></div>
-                        <button class="edit-only-box delete-card-btn ios-squish" data-static-key="skill2" title="Hapus Kartu"><i class="fas fa-trash"></i></button>
-                        <div class="icon-badge icon-picker-trigger" title="Klik untuk ganti ikon">
-                            <i class="fas fa-server editable-icon spin-hover-icon" data-icon-key="skill2Icon"></i>
-                        </div>
-                        <h3 class="editable" data-key="skill2Title">System Administration</h3>
-                        <p class="editable" data-key="skill2Desc">Instalasi & konfigurasi Linux Debian/Ubuntu Server (DNS, DHCP, Web Server, Mail Server).</p>
-                    </div>
-
-                    <!-- Kotak Bento Keahlian 3 -->
-                    <div class="skill-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover" data-static-card="skill3">
-                        <div class="card-glare"></div>
-                        <button class="edit-only-box delete-card-btn ios-squish" data-static-key="skill3" title="Hapus Kartu"><i class="fas fa-trash"></i></button>
-                        <div class="icon-badge icon-picker-trigger" title="Klik untuk ganti ikon">
-                            <i class="fas fa-wave-square editable-icon spin-hover-icon" data-icon-key="skill3Icon"></i>
-                        </div>
-                        <h3 class="editable" data-key="skill3Title">Fiber Optik (FTTH)</h3>
-                        <p class="editable" data-key="skill3Desc">Penyambungan kabel FO (Splicing), pengukuran redaman dengan OTDR & OPM, instalasi ODP/ONT.</p>
-                    </div>
-
-                    <!-- Kotak Bento Keahlian 4 -->
-                    <div class="skill-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover" data-static-card="skill4">
-                        <div class="card-glare"></div>
-                        <button class="edit-only-box delete-card-btn ios-squish" data-static-key="skill4" title="Hapus Kartu"><i class="fas fa-trash"></i></button>
-                        <div class="icon-badge icon-picker-trigger" title="Klik untuk ganti ikon">
-                            <i class="fas fa-shield-alt editable-icon spin-hover-icon" data-icon-key="skill4Icon"></i>
-                        </div>
-                        <h3 class="editable" data-key="skill4Title">Network Security</h3>
-                        <p class="editable" data-key="skill4Desc">Konfigurasi Firewall, VPN (PPTP/L2TP/WireGuard), serta pemantauan trafik jaringan.</p>
-                    </div>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <!-- =========================================================
-             HALAMAN 3: TUGAS PROJEK PER SEMESTER (OVERLAPPING STATUS BAR)
-             ========================================================= -->
-        <section id="page-projects" class="page-view">
+        <!-- HALAMAN TUGAS PROJEK -->
+        <section id="projects" class="page-view">
             <div class="page-container">
-                <div class="page-header-banner frosted-bar overlap-base-banner ios-stagger-1" data-parallax-speed="0.05">
+                <div class="frosted-bar">
                     <div>
-                        <span class="breadcrumb-text text-anim-1">Tugas Projek / <strong id="projectBreadcrumbSemester">Semester 1</strong></span>
-                        <h2 class="page-heading kinetic-heading text-anim-2" id="projectPageMainTitle">Tugas Projek — <span class="shimmer-gradient-text">Semester 1</span></h2>
+                        <span class="breadcrumb-text">Tugas Projek / <strong>Semester 1</strong></span>
+                        <h2 class="page-heading">Tugas Projek — <span>Semester 1</span></h2>
                     </div>
-                    <button class="edit-only-box btn-add-item ios-spring-btn ripple-trigger" id="openAddProjectModalBtn">
-                        <i class="fas fa-plus-square"></i> Tambah Konten / Project
+                    <button type="button" id="addProjectBtn" class="btn-add-item edit-only-box">
+                        <i class="fa-solid fa-plus"></i> Tambah Konten / Project
                     </button>
                 </div>
 
-                <!-- Bilah Status Menumpuk (Overlapping) pada Banner Judul -->
-                <div class="showcase-status-bar frosted-bar overlap-up-bar ios-stagger-2">
-                    <span id="activeFilterLabel">Menampilkan: <strong>Semua Mata Pelajaran</strong></span>
-                    <span class="item-count-badge" id="totalProjectCountBadge">0 item</span>
-                </div>
-                
-                <div class="filter-buttons ios-stagger-2" id="projectFilterButtons"></div>
-
-                <!-- Skeleton Loading Screen saat Memuat Data -->
-                <div class="projects-grid media-showcase-grid hidden" id="projectsSkeletonGrid" aria-hidden="true">
-                    <div class="frosted-card skeleton-card">
-                        <div class="skeleton-box skeleton-media"></div>
-                        <div class="skeleton-box skeleton-tag"></div>
-                        <div class="skeleton-box skeleton-title"></div>
-                        <div class="skeleton-box skeleton-line"></div>
-                        <div class="skeleton-box skeleton-line short"></div>
-                    </div>
-                    <div class="frosted-card skeleton-card">
-                        <div class="skeleton-box skeleton-media"></div>
-                        <div class="skeleton-box skeleton-tag"></div>
-                        <div class="skeleton-box skeleton-title"></div>
-                        <div class="skeleton-box skeleton-line"></div>
-                        <div class="skeleton-box skeleton-line short"></div>
-                    </div>
-                    <div class="frosted-card skeleton-card">
-                        <div class="skeleton-box skeleton-media"></div>
-                        <div class="skeleton-box skeleton-tag"></div>
-                        <div class="skeleton-box skeleton-title"></div>
-                        <div class="skeleton-box skeleton-line"></div>
-                        <div class="skeleton-box skeleton-line short"></div>
-                    </div>
+                <div class="frosted-bar showcase-status-bar">
+                    <span>Menampilkan: <strong>Semua di Semester 1</strong></span>
+                    <span class="item-count-badge">1 item</span>
                 </div>
 
-                <!-- Grid Kartu Project / Media -->
-                <div class="projects-grid media-showcase-grid ios-stagger-3" id="projectsGrid"></div>
+                <div class="filter-buttons"></div>
+                <div class="media-showcase-grid"></div>
             </div>
         </section>
 
-        <!-- =========================================================
-             HALAMAN 4: KONTAK (OVERLAPPING HEADER + 3 KOLOM)
-             ========================================================= -->
-        <section id="page-contact" class="page-view">
+        <!-- HALAMAN KONTAK -->
+        <section id="contact" class="page-view">
             <div class="page-container">
-                <div class="page-header-banner frosted-bar overlap-base-banner ios-stagger-1" data-parallax-speed="0.05">
+                <div class="frosted-bar">
                     <div>
-                        <span class="breadcrumb-text text-anim-1">Portofolio / <strong>Kontak</strong></span>
-                        <h2 class="page-heading kinetic-heading text-anim-2 editable" data-key="contactSectionTitle">Hubungi <span class="shimmer-gradient-text">Saya</span></h2>
+                        <span class="breadcrumb-text">Portofolio / <strong>Kontak</strong></span>
+                        <h2 class="page-heading">Hubungi <span>Saya</span></h2>
                     </div>
                 </div>
 
-                <!-- 3 Kolom Kontak Menumpuk ke Atas (Overlapping Layer) -->
-                <div class="contact-cards-grid overlap-up-layer ios-stagger-2">
-                    <!-- Kolom 1: WhatsApp -->
-                    <div class="contact-channel-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover wa-card">
+                <div class="contact-cards-grid">
+                    <!-- WhatsApp -->
+                    <article class="contact-channel-card frosted-card spotlight-card interactive-card ios-spring-card">
                         <div class="card-glare"></div>
                         <div class="channel-icon-circle wa-icon">
-                            <i class="fab fa-whatsapp spin-hover-icon"></i>
+                            <i class="fa-brands fa-whatsapp"></i>
                         </div>
-                        <h3 class="editable" data-key="waTitle">WhatsApp</h3>
-                        <p class="channel-handle editable" data-key="waNumber">+62 812-3456-7890</p>
+                        <h3>WhatsApp</h3>
+                        <div class="channel-handle editable" data-key="waHandle">+62 812-3456-7890</div>
                         <p class="channel-desc editable" data-key="waDesc">Hubungi langsung untuk diskusi proyek, PKL, atau kerja sama jaringan.</p>
-
-                        <div class="edit-only-box link-editor-box">
-                            <label>Link WhatsApp (wa.me):</label>
-                            <input type="url" id="waLinkInput" class="frosted-input link-sync-input" data-link-key="waLink" value="https://wa.me/6281234567890" placeholder="https://wa.me/628...">
+                        <div class="link-editor-box edit-only-box">
+                            <label for="waLinkInput">Link WhatsApp (wa.me):</label>
+                            <input type="url" id="waLinkInput" class="frosted-input" placeholder="https://wa.me/6281234567890">
                         </div>
-
-                        <a href="https://wa.me/6281234567890" id="waActionLink" data-link-target="waLink" target="_blank" rel="noopener" class="btn channel-btn wa-btn ios-spring-btn ripple-trigger sfx-hover">
-                            <i class="fab fa-whatsapp"></i> Chat WhatsApp
+                        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener" class="btn channel-btn wa-btn ios-spring-btn">
+                            <i class="fa-brands fa-whatsapp"></i> Chat WhatsApp
                         </a>
-                    </div>
+                    </article>
 
-                    <!-- Kolom 2: YouTube -->
-                    <div class="contact-channel-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover yt-card">
+                    <!-- YouTube -->
+                    <article class="contact-channel-card frosted-card spotlight-card interactive-card ios-spring-card">
                         <div class="card-glare"></div>
                         <div class="channel-icon-circle yt-icon">
-                            <i class="fab fa-youtube spin-hover-icon"></i>
+                            <i class="fa-brands fa-youtube"></i>
                         </div>
-                        <h3 class="editable" data-key="ytTitle">YouTube</h3>
-                        <p class="channel-handle editable" data-key="ytHandle">@FioHakimTJKT</p>
+                        <h3>YouTube</h3>
+                        <div class="channel-handle editable" data-key="ytHandle">@FioHakimTJKT</div>
                         <p class="channel-desc editable" data-key="ytDesc">Tonton video tutorial konfigurasi jaringan, MikroTik, dan dokumentasi lab.</p>
-
-                        <div class="edit-only-box link-editor-box">
-                            <label>Link Channel YouTube:</label>
-                            <input type="url" id="ytLinkInput" class="frosted-input link-sync-input" data-link-key="ytLink" value="https://www.youtube.com" placeholder="https://www.youtube.com/@...">
+                        <div class="link-editor-box edit-only-box">
+                            <label for="ytLinkInput">Link Channel YouTube:</label>
+                            <input type="url" id="ytLinkInput" class="frosted-input" placeholder="https://www.youtube.com">
                         </div>
-
-                        <a href="https://www.youtube.com" id="ytActionLink" data-link-target="ytLink" target="_blank" rel="noopener" class="btn channel-btn yt-btn ios-spring-btn ripple-trigger sfx-hover">
-                            <i class="fab fa-youtube"></i> Kunjungi YouTube
+                        <a href="https://www.youtube.com" target="_blank" rel="noopener" class="btn channel-btn yt-btn ios-spring-btn">
+                            <i class="fa-brands fa-youtube"></i> Kunjungi YouTube
                         </a>
-                    </div>
+                    </article>
 
-                    <!-- Kolom 3: TikTok -->
-                    <div class="contact-channel-card frosted-card interactive-card spotlight-card ios-spring-card scroll-reveal sfx-hover tt-card">
+                    <!-- TikTok -->
+                    <article class="contact-channel-card frosted-card spotlight-card interactive-card ios-spring-card">
                         <div class="card-glare"></div>
                         <div class="channel-icon-circle tt-icon">
-                            <i class="fab fa-tiktok spin-hover-icon"></i>
+                            <i class="fa-brands fa-tiktok"></i>
                         </div>
-                        <h3 class="editable" data-key="ttTitle">TikTok</h3>
-                        <p class="channel-handle editable" data-key="ttHandle">@fiohakim.net</p>
+                        <h3>TikTok</h3>
+                        <div class="channel-handle editable" data-key="ttHandle">@fiohakim.net</div>
                         <p class="channel-desc editable" data-key="ttDesc">Konten singkat seputar dunia jaringan, praktik lab, dan teknologi.</p>
-
-                        <div class="edit-only-box link-editor-box">
-                            <label>Link Profil TikTok:</label>
-                            <input type="url" id="ttLinkInput" class="frosted-input link-sync-input" data-link-key="ttLink" value="https://www.tiktok.com" placeholder="https://www.tiktok.com/@...">
+                        <div class="link-editor-box edit-only-box">
+                            <label for="ttLinkInput">Link Profil TikTok:</label>
+                            <input type="url" id="ttLinkInput" class="frosted-input" placeholder="https://www.tiktok.com">
                         </div>
-
-                        <a href="https://www.tiktok.com" id="ttActionLink" data-link-target="ttLink" target="_blank" rel="noopener" class="btn channel-btn tt-btn ios-spring-btn ripple-trigger sfx-hover">
-                            <i class="fab fa-tiktok"></i> Kunjungi TikTok
+                        <a href="https://www.tiktok.com" target="_blank" rel="noopener" class="btn channel-btn tt-btn ios-spring-btn">
+                            <i class="fa-brands fa-tiktok"></i> Kunjungi TikTok
                         </a>
-                    </div>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <!-- Footer -->
         <footer class="frosted-footer">
-            <p class="editable" data-key="footerText">&copy; 2026 Portofolio TJKT - Fio Hakim. Dibuat dengan kode & kopi.</p>
+            <span class="editable" data-key="footerText">Portofolio TJKT - Hakimm</span>
         </footer>
     </main>
 
-    <!-- Input File Tersembunyi -->
-    <input type="file" id="uploadProfile" accept="image/*" hidden>
-    <input type="file" id="uploadBg" accept="image/*" hidden>
-
-    <!-- Indikator Status Melayang -->
-    <div id="uploadToast" class="upload-toast frosted-pill hidden">
-        <i class="fas fa-spinner fa-spin"></i> <span id="uploadProgressText">Menyimpan...</span>
-    </div>
-
-    <!-- Bilah Kontrol Admin Ringkas di Pojok Kanan Bawah -->
+    <!-- Floating Admin Controls -->
     <div class="floating-admin-bar">
-        <button id="adminLoginBtn" class="admin-fab ios-spring-btn ripple-trigger sfx-hover" title="Login Admin">
-            <i class="fas fa-user-shield spin-hover-icon"></i>
+        <div class="admin-quick-controls edit-only-box">
+            <button type="button" id="changeBgBtn" class="btn-pill-dark frosted-pill" title="Ganti Wallpaper">
+                <i class="fa-solid fa-image"></i> BG
+            </button>
+            <button type="button" id="resetDataBtn" class="btn-pill-danger" title="Reset Data ke Awal">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+        </div>
+        <button type="button" id="toggleEditBtn" class="btn-pill-finish view-mode-state">
+            <i class="fa-solid fa-pen"></i> Mode Edit
         </button>
-
-        <div id="adminQuickControls" class="admin-quick-controls hidden">
-            <label for="uploadBg" class="edit-only-box btn-pill-dark frosted-pill ios-spring-btn ripple-trigger" title="Ganti Background Web">
-                <i class="fas fa-fill-drip"></i> BG
-            </label>
-            <button id="resetAllBtn" class="edit-only-box btn-pill-dark frosted-pill ios-spring-btn ripple-trigger" title="Reset ke Awal">
-                <i class="fas fa-undo"></i>
-            </button>
-            <button id="logoutAdminBtn" class="edit-only-box btn-pill-danger ios-spring-btn ripple-trigger" title="Keluar Akun Admin">
-                <i class="fas fa-sign-out-alt"></i>
-            </button>
-
-            <button id="toggleEditModeBtn" class="btn-pill-finish ios-spring-btn ripple-trigger">
-                <i class="fas fa-check"></i> Selesai Edit
-            </button>
-        </div>
     </div>
 
-    <!-- Modal Tambah Konten / Project Baru -->
-    <div id="addProjectModal" class="modal">
-        <div class="modal-content frosted-modal modal-scrollable">
-            <span class="close-modal ios-squish" data-close="addProjectModal">&times;</span>
-            <h3><i class="fas fa-folder-plus"></i> Tambah Konten / Tugas Baru</h3>
+    <div id="uploadToast" class="upload-toast frosted-panel" style="display:none;"></div>
 
-            <div class="form-group">
-                <label>Halaman Tujuan (Semester / Folder)</label>
-                <select id="projSemesterSelect" class="modal-select frosted-input"></select>
-                <small class="field-hint">Konten akan tampil di halaman semester yang dipilih.</small>
-            </div>
-
-            <div class="form-group">
-                <label>Kategori / Nama Guru / Mata Pelajaran</label>
-                <input type="text" id="projCategoryInput" list="categorySuggestions" class="frosted-input" placeholder="Contoh: Bu Faridah / MikroTik / Linux...">
-                <datalist id="categorySuggestions">
-                    <option value="MikroTik">
-                    <option value="Linux Server">
-                    <option value="Fiber Optik">
-                    <option value="Tugas Sekolah">
-                </datalist>
-            </div>
-
-            <div class="form-group">
-                <label>Jenis Konten</label>
-                <select id="projMediaType" class="modal-select frosted-input">
-                    <option value="youtube">Video YouTube (Link YouTube / Shorts)</option>
-                    <option value="tiktok">Video TikTok (Link Video TikTok)</option>
-                    <option value="image">Unggah Foto Langsung (Dari Galeri / Laptop)</option>
-                    <option value="link">Tautan Link / Google Drive / Web Demo</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="projUrlGroup">
-                <label id="projUrlLabel">Tempel Link Video YouTube</label>
-                <input type="url" id="projMediaUrlInput" class="frosted-input" placeholder="https://www.youtube.com/watch?v=...">
-                <small class="field-hint" id="projUrlHint">Video akan langsung bisa diputar di dalam kartu project.</small>
-            </div>
-
-            <div class="form-group hidden" id="projFileGroup">
-                <label>Pilih File Foto (JPG / PNG / WebP)</label>
-                <input type="file" id="projMediaFileInput" accept="image/*" class="frosted-input file-input-custom">
-                <small class="field-hint">Foto dioptimasi agar cepat dimuat di HP maupun laptop.</small>
-            </div>
-
-            <div class="form-group">
-                <label>Judul Karya / Tugas</label>
-                <input type="text" id="projTitleInput" class="frosted-input" placeholder="Contoh: Konfigurasi VLAN & Hotspot MikroTik">
-            </div>
-
-            <div class="form-group">
-                <label>Tag Label</label>
-                <input type="text" id="projTagInput" class="frosted-input" placeholder="Contoh: VIDEO / PRAKTIKUM / IOT">
-            </div>
-
-            <div class="form-group">
-                <label>Tautan Tambahan / Link Lampiran (Opsional)</label>
-                <input type="url" id="projExtraLinkInput" class="frosted-input" placeholder="Contoh: https://drive.google.com/...">
-            </div>
-
-            <div class="form-group">
-                <label>Deskripsi</label>
-                <textarea id="projDescInput" rows="3" class="frosted-input" placeholder="Jelaskan detail konfigurasi, alat yang digunakan, atau isi file..."></textarea>
-            </div>
-
-            <button id="submitNewProjectBtn" class="btn primary ios-spring-btn ripple-trigger" style="width: 100%; margin-top: 8px;">
-                <i class="fas fa-cloud-upload-alt"></i> Simpan & Tampilkan Project
-            </button>
-        </div>
-    </div>
-
-    <!-- Modal Tambah Sub-Menu Semester -->
-    <div id="addSubmenuModal" class="modal">
-        <div class="modal-content frosted-modal">
-            <span class="close-modal ios-squish" data-close="addSubmenuModal">&times;</span>
-            <h3><i class="fas fa-folder-plus"></i> Tambah Sub-Menu Tugas Projek</h3>
-            <p class="modal-hint">Tambahkan folder semester atau kelompok tugas baru di bawah menu Tugas Projek.</p>
-            <input type="text" id="newSubmenuLabel" class="frosted-input" placeholder="Nama Sub-Menu (misal: Semester 4 / PKL)" style="margin-bottom: 12px;">
-            <button id="confirmAddSubmenuBtn" class="btn primary ios-spring-btn ripple-trigger" style="width: 100%;">Tambahkan Sub-Menu</button>
-        </div>
-    </div>
-
-    <!-- Modal Pemutar Layar Penuh (Lightbox) -->
-    <div id="fullscreenMediaModal" class="modal">
-        <div class="modal-content frosted-modal fullscreen-box">
-            <span class="close-modal ios-squish" data-close="fullscreenMediaModal">&times;</span>
-            <h3 id="fullscreenMediaTitle" style="margin-bottom: 12px;">Pratinjau Media</h3>
-            <div id="fullscreenMediaContainer" class="fullscreen-media-body"></div>
-        </div>
-    </div>
-
-    <!-- Modal Pemilih Ikon -->
-    <div id="iconPickerModal" class="modal">
-        <div class="modal-content frosted-modal">
-            <span class="close-modal ios-squish" data-close="iconPickerModal">&times;</span>
-            <h3><i class="fas fa-icons"></i> Pilih Ikon</h3>
-            <p class="modal-hint">Pilih ikon jaringan, server, atau perangkat untuk bagian ini:</p>
-            <div class="icon-grid-picker" id="iconGridPicker"></div>
-        </div>
-    </div>
-
-    <!-- Modal Login Firebase Admin -->
-    <div id="loginModal" class="modal">
-        <div class="modal-content frosted-modal">
-            <span class="close-modal ios-squish" data-close="loginModal">&times;</span>
-            <h3><i class="fas fa-fire"></i> Login Admin Firebase</h3>
-            <p class="modal-hint">Sesi login tersimpan otomatis di browser ini.</p>
-            <input type="email" id="adminEmailInput" class="frosted-input" placeholder="Email Admin" style="margin-bottom: 10px;">
-            <input type="password" id="adminPasswordInput" class="frosted-input" placeholder="Password Admin">
-            <button id="submitLoginBtn" class="btn primary ios-spring-btn ripple-trigger" style="width: 100%; margin-top: 12px;">Masuk</button>
-        </div>
-    </div>
-
-    <!-- Modal Tambah Halaman Menu Utama -->
-    <div id="addSidebarModal" class="modal">
-        <div class="modal-content frosted-modal">
-            <span class="close-modal ios-squish" data-close="addSidebarModal">&times;</span>
-            <h3><i class="fas fa-bars"></i> Tambah Menu Sidebar</h3>
-            <input type="text" id="newSidebarLabel" class="frosted-input" placeholder="Nama Menu (misal: Sertifikat)" style="margin: 10px 0;">
-            <select id="newSidebarIcon" class="modal-select frosted-input">
-                <option value="fas fa-folder">Ikon Folder</option>
-                <option value="fas fa-certificate">Ikon Sertifikat</option>
-                <option value="fas fa-server">Ikon Server</option>
-                <option value="fas fa-network-wired">Ikon Jaringan</option>
-                <option value="fas fa-play-circle">Ikon Video</option>
-            </select>
-            <button id="confirmAddSidebarBtn" class="btn primary ios-spring-btn ripple-trigger" style="width: 100%; margin-top: 12px;">Tambahkan</button>
-        </div>
-    </div>
-
-    <script type="module" src="script.js"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>
