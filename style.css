@@ -183,7 +183,7 @@ body {
 
 .parallax-watermark {
     position: absolute;
-    top: 0.4rem;
+    top: 0.6rem;
     left: 2.5rem;
     font-size: clamp(2.4rem, 5vw, 4.6rem);
     font-weight: 900;
@@ -210,7 +210,6 @@ body {
     padding-bottom: 4px;
 }
 
-/* Sembunyikan baris kosong jika teks dihapus agar tidak makan tempat */
 .text-mask-line:empty,
 .hero-desc:empty {
     display: none;
@@ -274,7 +273,7 @@ body {
 }
 
 /* =========================================
-   3. OVERLAPPING SECTIONS & HERO LAYOUT
+   3. CLEAN NON-OVERLAPPING SECTIONS & HERO LAYOUT
    ========================================= */
 .hero {
     position: relative;
@@ -287,18 +286,20 @@ body {
 .hero-stage-stack {
     position: relative;
     width: 100%;
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
     z-index: 2;
     display: flex;
     flex-direction: column;
+    gap: 1.5rem;
 }
 
 .hero-wrapper {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
     width: 100%;
+    gap: 2.25rem;
     position: relative;
     z-index: 2;
 }
@@ -306,7 +307,6 @@ body {
 .frosted-hero-card {
     position: relative;
     flex: 1;
-    max-width: calc(100% - 135px);
     background: var(--frost-surface);
     backdrop-filter: var(--hyperos-blur);
     -webkit-backdrop-filter: var(--hyperos-blur);
@@ -314,18 +314,15 @@ body {
     border-top: 1px solid var(--frost-specular);
     border-left: 1px solid rgba(255, 255, 255, 0.36);
     border-radius: 30px;
-    padding: 2.35rem 7.5rem 4rem 2.35rem;
+    padding: 2.5rem;
     box-shadow: var(--frost-shadow);
     overflow: hidden;
     transform-style: preserve-3d;
-    z-index: 2;
 }
 
 .hero-profile {
     position: relative;
     flex-shrink: 0;
-    margin-left: -105px;
-    z-index: 15;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -333,62 +330,51 @@ body {
 
 .frosted-ring {
     position: relative;
-    width: 242px;
-    height: 242px;
+    width: 248px;
+    height: 248px;
     border-radius: 50%;
     padding: 12px;
-    background: rgba(15, 23, 42, 0.68);
+    background: rgba(15, 23, 42, 0.62);
     backdrop-filter: var(--hyperos-blur);
     -webkit-backdrop-filter: var(--hyperos-blur);
-    border: 2px solid rgba(255, 255, 255, 0.45);
-    box-shadow: -14px 20px 44px rgba(0, 0, 0, 0.65),
-                0 0 38px rgba(56, 189, 248, 0.35),
-                inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.56),
+                0 0 38px rgba(56, 189, 248, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
     cursor: pointer;
     overflow: hidden;
 }
 
+.quick-stats-row,
 .quick-stats-row.overlap-dock-row {
     position: relative;
-    z-index: 12;
-    width: calc(100% - 105px);
-    max-width: 940px;
-    margin: -2.35rem 0 0 2.1rem;
-    padding: 0.72rem;
-    border-radius: 26px;
-    background: rgba(11, 17, 34, 0.78);
-    backdrop-filter: blur(52px) saturate(240%);
-    -webkit-backdrop-filter: blur(52px) saturate(240%);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-top: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow: 0 26px 52px rgba(0, 0, 0, 0.68),
-                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.85rem;
+    gap: 1.2rem;
 }
 
 .overlap-base-banner {
-    padding-bottom: 3.3rem !important;
-    margin-bottom: 0 !important;
+    margin-bottom: 1.4rem !important;
     position: relative;
-    z-index: 1;
 }
 
 .overlap-up-layer {
     position: relative;
-    z-index: 10;
-    margin-top: -2rem;
-    padding: 0 0.75rem;
+    margin-top: 0;
+    padding: 0;
 }
 
 .overlap-up-bar {
     position: relative;
-    z-index: 10;
-    margin: -2rem 0.75rem 1.35rem 0.75rem !important;
-    background: rgba(13, 20, 38, 0.7) !important;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6),
-                inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    margin: 0 0 1.35rem 0 !important;
 }
 
 /* =========================================
@@ -658,7 +644,7 @@ body {
 }
 
 /* =========================================
-   FLOATING STICKY GLASS SIDEBAR (TANPA SCROLLBAR PUTIH & LEBAR PROPORSIONAL)
+   FLOATING STICKY GLASS SIDEBAR (TANPA SCROLLBAR PUTIH)
    ========================================= */
 .sidebar.floating-sidebar {
     width: calc(var(--sidebar-width) - 16px);
@@ -675,11 +661,10 @@ body {
     z-index: 1200;
     transition: transform 0.42s var(--ios-fluid);
     overflow-y: auto;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
-/* Sembunyikan scrollbar putih bawaan browser di sidebar */
 .sidebar.floating-sidebar::-webkit-scrollbar {
     display: none;
 }
@@ -1063,7 +1048,6 @@ body {
     }
 }
 
-/* Tambah padding-bottom 5.5rem agar kartu terbawah tidak tertutup tombol admin melayang */
 .page-container {
     padding: 1.75rem 3.5% 5.5rem;
     max-width: 1240px;
@@ -1159,26 +1143,26 @@ body {
 
 .stat-frosted-box {
     position: relative;
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(34px) saturate(210%);
-    -webkit-backdrop-filter: blur(34px) saturate(210%);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-top: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 20px;
-    padding: 0.9rem 0.75rem;
+    background: var(--frost-surface);
+    backdrop-filter: var(--hyperos-blur);
+    -webkit-backdrop-filter: var(--hyperos-blur);
+    border: 1px solid var(--frost-border);
+    border-top: 1px solid var(--frost-specular);
+    border-radius: 24px;
+    padding: 1.15rem 1rem;
     text-align: center;
     cursor: pointer;
     overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    box-shadow: var(--frost-shadow);
 }
 
 .stat-frosted-box:hover {
-    background: rgba(56, 189, 248, 0.24);
+    background: var(--frost-surface-hover);
 }
 
 .stat-number {
     display: block;
-    font-size: 1.48rem;
+    font-size: 1.55rem;
     font-weight: 800;
     color: #7dd3fc;
     line-height: 1.2;
@@ -1186,7 +1170,7 @@ body {
 }
 
 .stat-label {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: #f1f5f9;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
@@ -1264,12 +1248,12 @@ body {
 }
 
 /* =========================================
-   HALAMAN TENTANG & BENTO GRID ASIMETRIS (PADDING PROPORSIONAL)
+   HALAMAN TENTANG & BENTO GRID ASIMETRIS
    ========================================= */
 .bento-about-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.2rem;
+    gap: 1.25rem;
 }
 
 .bento-span-2 {
@@ -1484,7 +1468,7 @@ body.editing-active .icon-picker-trigger {
    ========================================= */
 .showcase-status-bar {
     padding: 0.75rem 1.2rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
 }
 
 .item-count-badge {
@@ -2017,22 +2001,12 @@ body.editing-active .editable {
         gap: 1.5rem;
     }
     .frosted-hero-card {
-        max-width: 100%;
-        padding: 1.65rem 1.65rem 2.8rem;
+        padding: 1.75rem;
     }
-    .hero-profile {
-        margin-left: 0;
-        margin-bottom: -1.5rem;
-    }
+    .quick-stats-row,
     .quick-stats-row.overlap-dock-row {
-        width: calc(100% - 1.5rem);
-        margin: -1.8rem auto 0 auto;
-        max-width: none;
-    }
-    .overlap-up-layer,
-    .overlap-up-bar {
-        margin-left: 0.4rem !important;
-        margin-right: 0.4rem !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
     }
     .hero h1 {
         font-size: 2.05rem;
